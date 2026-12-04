@@ -1,0 +1,14 @@
+[package]
+name = "neurosched-core"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "NeuroSched-RT deterministic low-jitter heterogeneous AI scheduling core (1:1 RFC-001 ABI & fixed-point algorithm mirror of kernel_scx and cpp_engine)"
+
+[dependencies]
+# 零外部依赖设计：纯标准库/无浮点整数核，便于嵌入式端侧/服务器控制面零依赖编译与验证
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

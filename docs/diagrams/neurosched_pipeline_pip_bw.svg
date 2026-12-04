@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" width="1440" height="880">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070E1A"/>
+      <stop offset="100%" stop-color="#0C1B30"/>
+    </linearGradient>
+    <linearGradient id="dangerBanner" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3F0E1D"/>
+      <stop offset="100%" stop-color="#1E0D1B"/>
+    </linearGradient>
+    <linearGradient id="safeBanner" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#072D2B"/>
+      <stop offset="100%" stop-color="#0A1E33"/>
+    </linearGradient>
+    <linearGradient id="tokenArea" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00D4FF" stop-opacity="0.02"/>
+    </linearGradient>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F43F5E"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00D4FF"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C084FC"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .fm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; }
+      .fc { font-family: 'Cascadia Code', 'Consolas', monospace; }
+      .h1 { font-size: 22px; font-weight: 700; fill: #F8FAFC; }
+      .sub { font-size: 12.5px; fill: #94A3B8; }
+      .lane { font-size: 11.5px; font-weight: 700; fill: #CBD5E1; }
+      .blk { font-size: 10.5px; font-weight: 700; fill: #070E1A; }
+      .blk-light { font-size: 10.5px; font-weight: 700; fill: #F8FAFC; }
+      .ann { font-size: 11px; fill: #E2E8F0; }
+      .ann-sm { font-size: 10px; fill: #94A3B8; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="880" fill="url(#bg2)"/>
+
+  <!-- Title Bar -->
+  <rect x="24" y="16" width="1392" height="58" rx="10" fill="#0E2038" stroke="#1E3A5F" stroke-width="1.2"/>
+  <rect x="24" y="16" width="6" height="58" rx="3" fill="#00D4FF"/>
+  <text x="46" y="41" class="fm h1">APS + Bounded-Chain PIP + 显存/Cache 带宽令牌桶抑制 Decode P99 尾延迟时序机理图</text>
+  <text x="46" y="62" class="fm sub">对照演示：混合关键级负载下（KV-Cache 共享锁争用 + 多核 Prefill 带宽冲击 + 实时抢占），传统通用调度器与 NeuroSched-RT 的微秒级行为差异</text>
+
+  <!-- Legend -->
+  <g transform="translate(990, 26)">
+    <rect x="0" y="0" width="14" height="14" rx="3" fill="#F43F5E"/>
+    <text x="20" y="11" class="fm ann-sm" fill="#FDA4AF">Tier-0 RT</text>
+    <rect x="88" y="0" width="14" height="14" rx="3" fill="#00D4FF"/>
+    <text x="108" y="11" class="fm ann-sm" fill="#7DD3FC">Tier-1 Decode</text>
+    <rect x="200" y="0" width="14" height="14" rx="3" fill="#F59E0B"/>
+    <text x="220" y="11" class="fm ann-sm" fill="#FCD34D">Tier-2 Prefill</text>
+    <rect x="312" y="0" width="14" height="14" rx="3" fill="#64748B"/>
+    <text x="332" y="11" class="fm ann-sm" fill="#CBD5E1">Tier-3 BE</text>
+    <rect x="0" y="20" width="14" height="14" rx="3" fill="#A855F7"/>
+    <text x="20" y="31" class="fm ann-sm" fill="#D8B4FE">PIP 提权持锁执行</text>
+    <rect x="135" y="20" width="14" height="14" rx="3" fill="#3B0D1D" stroke="#F43F5E" stroke-dasharray="3,2"/>
+    <text x="155" y="31" class="fm ann-sm" fill="#FDA4AF">阻塞 / 抢占盲区 / 带宽膨胀</text>
+  </g>
+
+  <!-- ==================== TOP HALF: BASELINE (EEVDF / NO PIP / NO BW TB) ==================== -->
+  <rect x="24" y="88" width="1392" height="312" rx="10" fill="#130D1B" stroke="#881337" stroke-width="1.4"/>
+  <rect x="24" y="88" width="1392" height="34" rx="10" fill="url(#dangerBanner)"/>
+  <text x="42" y="110" class="fm" font-size="13.5" font-weight="700" fill="#FDA4AF">❌ 基线对照：通用 Linux EEVDF / 无保护混部 —— 无界优先级反转 + 4 核 Prefill 带宽冲刷 → Decode TPOT P99/P99.9 爆炸</text>
+
+  <!-- Time grid lines (Top) -->
+  <g stroke="#334155" stroke-width="0.8" stroke-dasharray="3,4" opacity="0.7">
+    <line x1="150" y1="132" x2="150" y2="346"/>
+    <line x1="350" y1="132" x2="350" y2="346"/>
+    <line x1="550" y1="132" x2="550" y2="346"/>
+    <line x1="750" y1="132" x2="750" y2="346"/>
+    <line x1="950" y1="132" x2="950" y2="346"/>
+    <line x1="1150" y1="132" x2="1150" y2="346"/>
+    <line x1="1350" y1="132" x2="1350" y2="346"/>
+  </g>
+  <g class="fc ann-sm">
+    <text x="142" y="362">0 ms</text>
+    <text x="340" y="362">3 ms</text>
+    <text x="540" y="362">6 ms</text>
+    <text x="740" y="362">9 ms</text>
+    <text x="938" y="362">12 ms</text>
+    <text x="1138" y="362">15 ms</text>
+    <text x="1338" y="362">18 ms</text>
+  </g>
+
+  <!-- Lanes Top -->
+  <text x="42" y="160" class="fc lane">CPU 0</text>
+  <text x="42" y="206" class="fc lane">CPU 1</text>
+  <text x="42" y="252" class="fc lane">CPU 2</text>
+  <text x="42" y="298" class="fc lane">CPU 3</text>
+  <text x="42" y="334" class="fm lane" fill="#F43F5E">总线干扰 α</text>
+
+  <!-- CPU 0 Top: BE holds KV-Cache Lock, gets preempted by Prefill-A for long time! -->
+  <rect x="150" y="140" width="90" height="30" rx="4" fill="#64748B"/>
+  <text x="195" y="159" text-anchor="middle" class="fc blk-light">BE(持KV锁)</text>
+  <rect x="240" y="140" width="460" height="30" rx="4" fill="#F59E0B"/>
+  <text x="470" y="159" text-anchor="middle" class="fm blk">Prefill-A 抢占持锁 BE (EEVDF base_slice=3ms + 权重膨胀)</text>
+  <rect x="700" y="140" width="110" height="30" rx="4" fill="#64748B"/>
+  <text x="755" y="159" text-anchor="middle" class="fc blk-light">BE 解锁</text>
+  <rect x="810" y="140" width="380" height="30" rx="4" fill="#F59E0B"/>
+  <text x="1000" y="159" text-anchor="middle" class="fm blk">Prefill-A 继续冲刷 LLC / 内存总线</text>
+  <rect x="1190" y="140" width="170" height="30" rx="4" fill="#64748B"/>
+  <text x="1275" y="159" text-anchor="middle" class="fc blk-light">BE / 后台</text>
+
+  <!-- CPU 1 Top: Decode arrives at t=2ms, waits for KV-Cache Lock (Priority Inversion!) then runs slowly with 3.5x BW inflation! -->
+  <rect x="150" y="186" width="110" height="30" rx="4" fill="#F59E0B"/>
+  <text x="205" y="205" text-anchor="middle" class="fc blk">Prefill-B</text>
+  <!-- Waiting on lock -->
+  <rect x="260" y="186" width="550" height="30" rx="4" fill="#3B0D1D" stroke="#F43F5E" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="535" y="205" text-anchor="middle" class="fm" font-size="11" font-weight="700" fill="#FDA4AF">⛔ Decode-1 阻塞于 KV-Cache 锁 (无界优先级反转 ≈ 8.2 ms)</text>
+  <!-- Inflated Decode execution -->
+  <rect x="810" y="186" width="360" height="30" rx="4" fill="#0284C7" stroke="#F43F5E" stroke-width="1.4"/>
+  <text x="990" y="205" text-anchor="middle" class="fm blk-light">Decode-1 运行被 4 核 Prefill 拖慢 3.5x (原 1.5ms → 5.4ms!)</text>
+  <rect x="1170" y="186" width="190" height="30" rx="4" fill="#F59E0B"/>
+  <text x="1265" y="205" text-anchor="middle" class="fc blk">Prefill-B</text>
+
+  <!-- CPU 2 Top: Continuous Prefill-C + RT delayed by RUN_TO_PARITY -->
+  <rect x="150" y="232" width="440" height="30" rx="4" fill="#F59E0B"/>
+  <text x="370" y="251" text-anchor="middle" class="fm blk">Prefill-C (无节流满速冲刷 LLC/DDR)</text>
+  <rect x="590" y="232" width="160" height="30" rx="4" fill="#3B0D1D" stroke="#F43F5E" stroke-dasharray="4,2"/>
+  <text x="670" y="251" text-anchor="middle" class="fm" font-size="10.5" fill="#FDA4AF">RT 排队盲区</text>
+  <rect x="750" y="232" width="110" height="30" rx="4" fill="#F43F5E"/>
+  <text x="805" y="251" text-anchor="middle" class="fm blk-light">RT (超时违约!)</text>
+  <rect x="860" y="232" width="500" height="30" rx="4" fill="#F59E0B"/>
+  <text x="1110" y="251" text-anchor="middle" class="fm blk">Prefill-C 继续满负载占用带宽</text>
+
+  <!-- CPU 3 Top: Continuous Prefill-D -->
+  <rect x="150" y="278" width="1210" height="30" rx="4" fill="#D97706"/>
+  <text x="755" y="297" text-anchor="middle" class="fm blk">Prefill-D 全程与 CPU0/1/2 并发争抢共享 LLC &amp; DDR/HBM 总线 + 同物理核 SMT 兄弟核 L1/L2 污染</text>
+
+  <!-- Bus congestion bar Top -->
+  <rect x="150" y="318" width="1210" height="22" rx="4" fill="#4C0519" stroke="#F43F5E" stroke-width="1"/>
+  <text x="755" y="333" text-anchor="middle" class="fm" font-size="11" font-weight="700" fill="#FDA4AF">🔥 4 核 Prefill 失控并发 → 内存总线持续饱和 95%+，访存膨胀 α(β=4) ≈ 3.2x~4.5x → Decode 端到端 TPOT ≈ 13.6 ms (SLA 严重击穿!)</text>
+
+  <!-- Callout Box Top Right -->
+  <rect x="40" y="370" width="1360" height="22" rx="4" fill="#230A16"/>
+  <text x="54" y="385" class="fm" font-size="11" fill="#FCA5A5">根因叠加： ① 无 PIP 导致 BE 持锁被中优 Prefill 抢占；② 无带宽令牌桶导致 4 核 Prefill 冲垮总线；③ 若改用 SCHED_FIFO 则触发 50ms 全局 RT Throttling 锯齿停顿。</text>
+
+  <!-- ==================== BOTTOM HALF: NEUROSCHED-RT ==================== -->
+  <rect x="24" y="416" width="1392" height="448" rx="10" fill="#081627" stroke="#00D4FF" stroke-width="1.5"/>
+  <rect x="24" y="416" width="1392" height="34" rx="10" fill="url(#safeBanner)"/>
+  <text x="42" y="438" class="fm" font-size="13.5" font-weight="700" fill="#34D399">✅ NeuroSched-RT 协同方案：Bounded-Chain PIP + 分区计费继承 + 带宽令牌桶迟滞节流 + SMT 隔离 → 确定性低抖动上界</text>
+
+  <!-- Time grid lines (Bottom) -->
+  <g stroke="#1E3A5F" stroke-width="0.8" stroke-dasharray="3,4" opacity="0.8">
+    <line x1="150" y1="460" x2="150" y2="794"/>
+    <line x1="350" y1="460" x2="350" y2="794"/>
+    <line x1="550" y1="460" x2="550" y2="794"/>
+    <line x1="750" y1="460" x2="750" y2="794"/>
+    <line x1="950" y1="460" x2="950" y2="794"/>
+    <line x1="1150" y1="460" x2="1150" y2="794"/>
+    <line x1="1350" y1="460" x2="1350" y2="794"/>
+  </g>
+  <g class="fc ann-sm">
+    <text x="142" y="810">0 ms</text>
+    <text x="340" y="810">3 ms</text>
+    <text x="540" y="810">6 ms</text>
+    <text x="740" y="810">9 ms</text>
+    <text x="938" y="810">12 ms</text>
+    <text x="1138" y="810">15 ms</text>
+    <text x="1338" y="810">18 ms</text>
+  </g>
+
+  <!-- Lanes Bottom -->
+  <text x="42" y="490" class="fc lane">CPU 0</text>
+  <text x="42" y="536" class="fc lane">CPU 1</text>
+  <text x="42" y="582" class="fc lane">CPU 2</text>
+  <text x="42" y="628" class="fc lane">CPU 3</text>
+  <text x="32" y="698" class="fm lane" fill="#00D4FF">LLC 令牌桶</text>
+  <text x="32" y="715" class="fc ann-sm" fill="#7DD3FC">tokens(t)</text>
+  <text x="32" y="766" class="fm lane" fill="#10B981">APS 窗口</text>
+
+  <!-- CPU 0 Bottom: BE holds KV lock -> PIP boosts immediately! -> releases lock -> Prefill throttled to 1 core -->
+  <rect x="150" y="470" width="90" height="30" rx="4" fill="#64748B"/>
+  <text x="195" y="489" text-anchor="middle" class="fc blk-light">BE(持KV锁)</text>
+  <rect x="240" y="470" width="22" height="30" rx="3" fill="#F59E0B"/>
+  <!-- PIP Boosted execution! -->
+  <rect x="262" y="470" width="68" height="30" rx="4" fill="#A855F7" stroke="#E9D5FF" stroke-width="1.2"/>
+  <text x="296" y="489" text-anchor="middle" class="fc blk-light">PIP提权解锁</text>
+  <!-- Throttled Prefill single core allowed -->
+  <rect x="330" y="470" width="100" height="30" rx="4" fill="#B45309" stroke="#F59E0B" stroke-dasharray="3,2"/>
+  <text x="380" y="489" text-anchor="middle" class="fc blk-light">PF(节流1.5m)</text>
+  <rect x="430" y="470" width="100" height="30" rx="4" fill="#B45309" stroke="#F59E0B" stroke-dasharray="3,2"/>
+  <text x="480" y="489" text-anchor="middle" class="fc blk-light">PF(节流1.5m)</text>
+  <!-- After Decode finishes, P_load=0 / unthrottle -> full speed -->
+  <rect x="530" y="470" width="830" height="30" rx="4" fill="#F59E0B"/>
+  <text x="945" y="489" text-anchor="middle" class="fm blk">令牌恢复至 unthrottle_high_wm (24,576) 或 P_load=0 → Prefill 解除节流，Work-Conserving 全速吞吐 (4ms slice)</text>
+
+  <!-- CPU 1 Bottom: Decode arrives at t=1.6ms -> brief PIP wait -> fast uninflated execution! -->
+  <rect x="150" y="516" width="112" height="30" rx="4" fill="#F59E0B"/>
+  <text x="206" y="535" text-anchor="middle" class="fc blk">Prefill-B</text>
+  <rect x="262" y="516" width="68" height="30" rx="4" fill="#2E1065" stroke="#C084FC" stroke-width="1"/>
+  <text x="296" y="535" text-anchor="middle" class="fc" font-size="9.5" fill="#E9D5FF">等锁(PIP)</text>
+  <!-- Fast Decode-1 -->
+  <rect x="330" y="516" width="115" height="30" rx="4" fill="#00D4FF" stroke="#E0F2FE" stroke-width="1.3"/>
+  <text x="387" y="535" text-anchor="middle" class="fm blk">Decode-1 (1.7ms 完成!)</text>
+  <!-- Decode-2 -->
+  <rect x="445" y="516" width="85" height="30" rx="4" fill="#38BDF8"/>
+  <text x="487" y="535" text-anchor="middle" class="fc blk">Decode-2</text>
+  <!-- Unthrottled Prefill resumes -->
+  <rect x="530" y="516" width="220" height="30" rx="4" fill="#F59E0B"/>
+  <text x="640" y="535" text-anchor="middle" class="fc blk">Prefill-B 恢复</text>
+  <!-- Second Decode wave -->
+  <rect x="750" y="516" width="115" height="30" rx="4" fill="#00D4FF" stroke="#E0F2FE" stroke-width="1.2"/>
+  <text x="807" y="535" text-anchor="middle" class="fm blk">Decode-3 (1.7ms)</text>
+  <rect x="865" y="516" width="495" height="30" rx="4" fill="#F59E0B"/>
+  <text x="1112" y="535" text-anchor="middle" class="fm blk">Prefill-B (空闲期充分借用算力)</text>
+
+  <!-- CPU 2 Bottom: RT immediate preemption via SCX_DSQ_LOCAL + SCX_ENQ_PREEMPT -->
+  <rect x="150" y="562" width="440" height="30" rx="4" fill="#1E293B" stroke="#475569" stroke-dasharray="4,2"/>
+  <text x="370" y="581" text-anchor="middle" class="fm" font-size="10.5" fill="#94A3B8">DSQ_PREFILL_THROTTLED 并发门控 (同 LLC 仅放行 1 核)</text>
+  <!-- RT instant preempt! -->
+  <rect x="590" y="562" width="66" height="30" rx="4" fill="#F43F5E" stroke="#FFE4E6" stroke-width="1.4"/>
+  <text x="623" y="581" text-anchor="middle" class="fc blk-light">RT 0.9ms</text>
+  <rect x="656" y="562" width="260" height="30" rx="4" fill="#F59E0B"/>
+  <text x="786" y="581" text-anchor="middle" class="fc blk">Prefill-C 弹性恢复</text>
+  <rect x="916" y="562" width="66" height="30" rx="4" fill="#F43F5E" stroke="#FFE4E6" stroke-width="1.4"/>
+  <text x="949" y="581" text-anchor="middle" class="fc blk-light">RT 0.9ms</text>
+  <rect x="982" y="562" width="378" height="30" rx="4" fill="#F59E0B"/>
+  <text x="1171" y="581" text-anchor="middle" class="fc blk">Prefill-C</text>
+
+  <!-- CPU 3 Bottom: SMT Sibling Isolation + Starvation Rescue -->
+  <rect x="150" y="608" width="180" height="30" rx="4" fill="#F59E0B"/>
+  <text x="240" y="627" text-anchor="middle" class="fc blk">Prefill-D (正常态)</text>
+  <rect x="330" y="608" width="200" height="30" rx="4" fill="#0B2239" stroke="#38BDF8" stroke-dasharray="3,2"/>
+  <text x="430" y="627" text-anchor="middle" class="fm" font-size="10.5" fill="#7DD3FC">SMT 避让保护 Decode 物理核</text>
+  <rect x="530" y="608" width="520" height="30" rx="4" fill="#F59E0B"/>
+  <text x="790" y="627" text-anchor="middle" class="fc blk">Prefill-D 唤醒并发恢复 (SCX_KICK_IDLE)</text>
+  <!-- Rescue slice -->
+  <rect x="1050" y="608" width="76" height="30" rx="4" fill="#7C3AED" stroke="#DDD6FE" stroke-width="1.2"/>
+  <text x="1088" y="627" text-anchor="middle" class="fc blk-light">BE Rescue</text>
+  <rect x="1126" y="608" width="234" height="30" rx="4" fill="#64748B"/>
+  <text x="1243" y="627" text-anchor="middle" class="fc blk-light">BE 守规推进 (零饥饿)</text>
+
+  <!-- PIP trigger arrow from CPU1 -> CPU0 -->
+  <path d="M 272 516 C 272 504, 272 504, 272 501" fill="none" stroke="#C084FC" stroke-width="2" marker-end="url(#arrPurple)"/>
+  <!-- Unlock arrow from CPU0 -> CPU1 -->
+  <path d="M 328 500 C 332 508, 332 508, 334 515" fill="none" stroke="#10B981" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <!-- ==================== TOKEN BUCKET WATERMARK CHART ==================== -->
+  <rect x="150" y="654" width="1210" height="86" rx="6" fill="#061221" stroke="#1E3A5F" stroke-width="1.1"/>
+  <!-- High watermark line (24576) -->
+  <line x1="150" y1="686" x2="1360" y2="686" stroke="#10B981" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="1225" y="682" class="fc" font-size="9.5" fill="#34D399">unthrottle_high_wm = 24,576</text>
+  <!-- Low watermark line (8192) -->
+  <line x1="150" y1="718" x2="1360" y2="718" stroke="#F43F5E" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="1232" y="732" class="fc" font-size="9.5" fill="#FDA4AF">throttle_low_wm = 8,192</text>
+
+  <!-- Token curve area -->
+  <path d="M 150 666 L 260 676 L 330 726 L 430 724 L 530 712 L 590 682 L 745 664 L 820 715 L 885 684 L 1120 662 L 1360 666 L 1360 740 L 150 740 Z" fill="url(#tokenArea)"/>
+  <!-- Token curve polyline -->
+  <polyline points="150,666 260,676 330,726 430,724 530,712 590,682 745,664 820,715 885,684 1120,662 1360,666" fill="none" stroke="#00D4FF" stroke-width="2.4"/>
+
+  <!-- Highlight Throttle zone -->
+  <rect x="330" y="655" width="200" height="84" fill="#F43F5E" opacity="0.12"/>
+  <text x="430" y="673" text-anchor="middle" class="fm" font-size="10.5" font-weight="700" fill="#FDBA74">⚡ NEURO_BW_THROTTLED</text>
+  <text x="430" y="704" text-anchor="middle" class="fc" font-size="9.5" fill="#BAE6FD">R_eff = R_base &gt;&gt; 2 | α ≤ 1.25x</text>
+
+  <text x="670" y="676" text-anchor="middle" class="fm" font-size="10" font-weight="700" fill="#34D399">迟滞防抖解流 (Hysteresis 25%)</text>
+  <text x="1040" y="676" text-anchor="middle" class="fm" font-size="10" fill="#7DD3FC">P_load = 0 → R_eff = 16,384/ms 满速回充</text>
+
+  <!-- ==================== APS + BANKRUPTCY BAR ==================== -->
+  <rect x="150" y="750" width="1210" height="38" rx="6" fill="#092420" stroke="#10B981" stroke-width="1"/>
+  <rect x="156" y="756" width="295" height="26" rx="4" fill="#3B0D1D" stroke="#F43F5E" stroke-width="0.9"/>
+  <text x="303" y="773" text-anchor="middle" class="fc" font-size="10.5" fill="#FDA4AF">APS Tier-0 RT 保障: 250‰</text>
+  <rect x="457" y="756" width="465" height="26" rx="4" fill="#0B2A4A" stroke="#00D4FF" stroke-width="0.9"/>
+  <text x="689" y="773" text-anchor="middle" class="fc" font-size="10.5" fill="#7DD3FC">APS Tier-1 Decode 保障: 400‰ (含 PIP 计费继承)</text>
+  <rect x="928" y="756" width="295" height="26" rx="4" fill="#2E1E09" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="1075" y="773" text-anchor="middle" class="fc" font-size="10.5" fill="#FCD34D">APS Tier-2 Prefill: 250‰ (可借用)</text>
+  <rect x="1229" y="756" width="125" height="26" rx="4" fill="#1E293B" stroke="#94A3B8" stroke-width="0.9"/>
+  <text x="1291" y="773" text-anchor="middle" class="fc" font-size="10" fill="#E2E8F0">BE 100‰</text>
+
+  <!-- Summary Footer -->
+  <rect x="40" y="822" width="1360" height="30" rx="5" fill="#0B2825" stroke="#10B981" stroke-width="1"/>
+  <text x="54" y="841" class="fm" font-size="11.5" font-weight="700" fill="#6EE7B7">协同收益闭环： ① PIP (D_max=8) + 分区计费继承截断锁反转；② 令牌桶迟滞节流锁死 α_neuro ≤ 1.25x；③ SCX_ENQ_PREEMPT + SMT 隔离保障微秒抢占；④ Bankruptcy Liveness 消除 50ms 锯齿且零饥饿。</text>
+</svg>

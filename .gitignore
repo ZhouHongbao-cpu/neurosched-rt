@@ -1,0 +1,46 @@
+# Build artifacts & compiled binaries
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+*.out
+*.pdb
+*.ilk
+*.bpf.o
+*.skel.h
+vmlinux.h
+
+# C/C++ & Rust build directories
+build/
+cmake-build-*/
+sim_core/cpp_engine/build/
+sim_core/rust_core/target/
+kernel_scx/build/
+kernel_scx/.output/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary benchmark logs (keep structured results & figures)
+*.tmp
+*.log
+benchmarks/results/tmp_*

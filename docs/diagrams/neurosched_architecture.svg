@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 920" width="1440" height="920">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070E1A"/>
+      <stop offset="50%" stop-color="#0C192E"/>
+      <stop offset="100%" stop-color="#071224"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00D4FF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B0D1D"/>
+      <stop offset="100%" stop-color="#1E0A16"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D2744"/>
+      <stop offset="100%" stop-color="#0A1A30"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#332008"/>
+      <stop offset="100%" stop-color="#1E1408"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B263B"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08302A"/>
+      <stop offset="100%" stop-color="#071D1B"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#221445"/>
+      <stop offset="100%" stop-color="#140D2B"/>
+    </linearGradient>
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00D4FF"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F43F5E"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/>
+    </marker>
+    <style>
+      .font-main { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; }
+      .font-mono { font-family: 'Cascadia Code', 'Consolas', 'JetBrains Mono', monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #F8FAFC; }
+      .subtitle { font-size: 13px; fill: #94A3B8; }
+      .sec-label { font-size: 13px; font-weight: 700; fill: #38BDF8; letter-spacing: 0.8px; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #F1F5F9; }
+      .card-sub { font-size: 11px; fill: #CBD5E1; }
+      .card-mono { font-size: 10.5px; fill: #7DD3FC; }
+      .badge-text { font-size: 10px; font-weight: 700; fill: #070E1A; }
+      .small-note { font-size: 10.5px; fill: #94A3B8; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1440" height="920" fill="url(#bgGrad)"/>
+  <!-- Subtle grid dots -->
+  <g opacity="0.08" stroke="#38BDF8" stroke-width="0.6">
+    <line x1="0" y1="88" x2="1440" y2="88"/>
+    <line x1="0" y1="224" x2="1440" y2="224"/>
+    <line x1="0" y1="364" x2="1440" y2="364"/>
+    <line x1="0" y1="748" x2="1440" y2="748"/>
+  </g>
+
+  <!-- Header Banner -->
+  <rect x="24" y="16" width="1392" height="62" rx="10" fill="#0E2038" stroke="#1E3A5F" stroke-width="1.2"/>
+  <rect x="24" y="16" width="6" height="62" rx="3" fill="url(#cyanGrad)"/>
+  <text x="48" y="43" class="font-main title">NeuroSched-RT 系统全景架构与 Linux 6.12+ sched_ext 双轨协同视图</text>
+  <text x="48" y="65" class="font-main subtitle">融合 QNX 微内核确定性理论 (APS + Bounded-Chain PIP) · 显存/LLC 带宽令牌桶 · SMT 物理核隔离 · 双模 AI 推理阶段感知 · ABI 1:1 双轨对等</text>
+  <rect x="1195" y="28" width="205" height="36" rx="6" fill="#07192D" stroke="#00D4FF" stroke-width="1"/>
+  <text x="1297" y="44" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#00D4FF">RFC-001 v1.1-frozen</text>
+  <text x="1297" y="58" text-anchor="middle" class="font-mono" font-size="10" fill="#94A3B8">ABI 0x00010000 | Flags 0x7F</text>
+
+  <!-- ==================== LAYER 1: 4-TIER WORKLOADS ==================== -->
+  <text x="32" y="106" class="font-main sec-label">LAYER 1 · 四级异构混合关键级负载域 (4-TIER HETEROGENEOUS DOMAIN MODEL, PRIO [0, 1023])</text>
+
+  <!-- Tier 0 -->
+  <rect x="28" y="116" width="328" height="94" rx="8" fill="url(#redGrad)" stroke="#F43F5E" stroke-width="1.4"/>
+  <rect x="40" y="126" width="58" height="19" rx="4" fill="#F43F5E"/>
+  <text x="69" y="139" text-anchor="middle" class="font-mono badge-text">TIER-0</text>
+  <text x="108" y="140" class="font-mono card-title" fill="#FDA4AF">RT_CRITICAL (硬/软实时控制)</text>
+  <text x="40" y="161" class="font-main card-sub">机器人运控 · 传感闭环 · 实时中断底半部</text>
+  <text x="40" y="179" class="font-mono card-mono" fill="#FECDD3">P_base=900 [800..999] | Slice=1ms | APS=250‰</text>
+  <text x="40" y="197" class="font-main small-note" fill="#FDA4AF">SLA: 确定性 WCRT 上界，防饥饿救济(880)不可越界</text>
+
+  <!-- Tier 1 -->
+  <rect x="374" y="116" width="332" height="94" rx="8" fill="url(#blueGrad)" stroke="#00D4FF" stroke-width="1.4"/>
+  <rect x="386" y="126" width="58" height="19" rx="4" fill="#00D4FF"/>
+  <text x="415" y="139" text-anchor="middle" class="font-mono badge-text">TIER-1</text>
+  <text x="454" y="140" class="font-mono card-title" fill="#7DD3FC">AI_DECODE (逐 Token 生成)</text>
+  <text x="386" y="161" class="font-main card-sub">短突发 0.3~3ms · 访存带宽敏感 (Memory-Bound)</text>
+  <text x="386" y="179" class="font-mono card-mono">P_base=650 [500..849] | Slice=2ms | APS=400‰</text>
+  <text x="386" y="197" class="font-main small-note" fill="#7DD3FC">SLA: 强锁 TPOT / ITL P99 与 P99.9 尾延迟包络</text>
+
+  <!-- Tier 2 -->
+  <rect x="724" y="116" width="336" height="94" rx="8" fill="url(#amberGrad)" stroke="#F59E0B" stroke-width="1.4"/>
+  <rect x="736" y="126" width="58" height="19" rx="4" fill="#F59E0B"/>
+  <text x="765" y="139" text-anchor="middle" class="font-mono badge-text">TIER-2</text>
+  <text x="804" y="140" class="font-mono card-title" fill="#FCD34D">AI_PREFILL (Prompt 预填充)</text>
+  <text x="736" y="161" class="font-main card-sub">长突发 5~50ms · 强算力与 LLC/DDR 带宽冲击</text>
+  <text x="736" y="179" class="font-mono card-mono" fill="#FDE68A">P_base=400 [250..620] | 4ms/1.5ms | APS=250‰</text>
+  <text x="736" y="197" class="font-main small-note" fill="#FCD34D">SLA: TTFT 与高吞吐；高压期受带宽令牌桶精准节流</text>
+
+  <!-- Tier 3 -->
+  <rect x="1078" y="116" width="334" height="94" rx="8" fill="url(#slateGrad)" stroke="#64748B" stroke-width="1.4"/>
+  <rect x="1090" y="126" width="58" height="19" rx="4" fill="#94A3B8"/>
+  <text x="1119" y="139" text-anchor="middle" class="font-mono badge-text">TIER-3</text>
+  <text x="1158" y="140" class="font-mono card-title" fill="#E2E8F0">BEST_EFFORT (离线与后台)</text>
+  <text x="1090" y="161" class="font-main card-sub">日志压缩 · 模型 Checkpoint · 数据预处理 · 监控</text>
+  <text x="1090" y="179" class="font-mono card-mono" fill="#CBD5E1">P_base=150 [50..380] | Rescue=880 | APS=100‰</text>
+  <text x="1090" y="197" class="font-main small-note" fill="#CBD5E1">SLA: 零饥饿红线 T_starve=80ms + Work-Conserving</text>
+
+  <!-- ==================== LAYER 2: USER-SPACE CONTROL PLANE & DUAL TRACK ==================== -->
+  <text x="32" y="242" class="font-main sec-label">LAYER 2 · 用户态控制面 · 双模推理阶段感知 · 双轨 1:1 算法对等验证</text>
+
+  <!-- Left box: Explicit Phase Hint + SDK -->
+  <rect x="28" y="252" width="440" height="98" rx="8" fill="#0F1F35" stroke="#00D4FF" stroke-width="1.2"/>
+  <text x="44" y="274" class="font-main card-title" fill="#38BDF8">双模推理阶段感知闭环 (Explicit Hint + Implicit Telemetry)</text>
+  <text x="44" y="294" class="font-main card-sub">• 显式零拷贝通告 (&lt;100ns)：vLLM / SGLang / llama.cpp 阶段切换直写</text>
+  <text x="56" y="311" class="font-mono card-mono">BPF Map: task_tier_map (PID) / cgroup_tier_map (cgroup_id)</text>
+  <text x="44" y="331" class="font-main card-sub">• 隐式兜底画像：内核态定点 EWMA (&gt;&gt;2) 识别短突发 Decode 与长计算 Prefill</text>
+
+  <!-- Mid box: Rust / libbpf Control Plane -->
+  <rect x="488" y="252" width="460" height="98" rx="8" fill="url(#emeraldGrad)" stroke="#10B981" stroke-width="1.2"/>
+  <text x="504" y="274" class="font-main card-title" fill="#34D399">用户态控制面 (scx_neurosched_user.c / Rust Control Plane)</text>
+  <text x="504" y="294" class="font-main card-sub">• 加载 BPF Skeleton，下发 400B neuro_sched_cfg 与 7-bit 消融开关 flags</text>
+  <text x="504" y="312" class="font-main card-sub">• 10~50ms 异步遥测巡检：采集 Bankruptcy 事件、PIP 链深、带宽节流时长</text>
+  <text x="504" y="330" class="font-mono card-mono" fill="#6EE7B7">支持 SCX_OPS_SWITCH_PARTIAL 灰度接入 openEuler 24.03+ 混部集群</text>
+
+  <!-- Right box: Dual-Track 1:1 Sim Core -->
+  <rect x="968" y="252" width="444" height="98" rx="8" fill="url(#purpleGrad)" stroke="#A78BFA" stroke-width="1.2"/>
+  <text x="984" y="274" class="font-main card-title" fill="#C4B5FD">双轨 1:1 共享 ABI 与高精度周期级仿真验证轨</text>
+  <text x="984" y="294" class="font-mono card-mono" fill="#DDD6FE">#include "kernel_scx/include/neuro_abi.h"  // 零隐式填充</text>
+  <text x="984" y="312" class="font-main card-sub">• C++20 多核周期级仿真核 (sim_core/cpp_engine) + Rust 等价核 (rust_core)</text>
+  <text x="984" y="330" class="font-main card-sub">• 5 大纯整数算法 bit-for-bit 一致：编译期 static_assert / const_assert 强验签</text>
+
+  <!-- Arrows Layer 1 -> Layer 2 -->
+  <line x1="192" y1="210" x2="192" y2="248" stroke="#F43F5E" stroke-width="1.6" marker-end="url(#arrowRed)"/>
+  <line x1="540" y1="210" x2="400" y2="248" stroke="#00D4FF" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+  <line x1="890" y1="210" x2="720" y2="248" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrowAmber)"/>
+  <line x1="1245" y1="210" x2="1190" y2="248" stroke="#A78BFA" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+
+  <!-- ==================== KERNEL BOUNDARY LINE ==================== -->
+  <line x1="24" y1="364" x2="1416" y2="364" stroke="#00D4FF" stroke-width="1.8" stroke-dasharray="8,5"/>
+  <rect x="556" y="352" width="328" height="24" rx="12" fill="#07192D" stroke="#00D4FF" stroke-width="1.2"/>
+  <text x="720" y="368" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#00D4FF">USER / KERNEL BOUNDARY (BPF Maps + CO-RE)</text>
+
+  <!-- ==================== LAYER 3: LINUX 6.12+ SCHED_EXT KERNEL FAST PATH ==================== -->
+  <rect x="24" y="384" width="1392" height="352" rx="12" fill="#091526" stroke="#1E40AF" stroke-width="1.5"/>
+  <text x="42" y="408" class="font-main sec-label">LAYER 3 · LINUX 6.12+ / 6.13 / 6.14+ sched_ext (SCX) eBPF 内核态快路径 (BPF VERIFIER 15 条红线全合规)</text>
+  <rect x="1152" y="392" width="248" height="22" rx="4" fill="#102845" stroke="#38BDF8" stroke-width="0.9"/>
+  <text x="1276" y="407" text-anchor="middle" class="font-mono" font-size="10" fill="#7DD3FC">scx_compat.bpf.h: bpf_ksym_exists()</text>
+
+  <!-- Sub-panel A (Left): sched_ext_ops Hooks Pipeline -->
+  <rect x="40" y="422" width="372" height="298" rx="8" fill="#0D1E36" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="54" y="444" class="font-main card-title" fill="#60A5FA">① struct sched_ext_ops 无锁热路径钩子</text>
+
+  <!-- Hook 1 -->
+  <rect x="54" y="456" width="344" height="52" rx="6" fill="#122847" stroke="#38BDF8" stroke-width="1"/>
+  <text x="66" y="474" class="font-mono" font-size="11.5" font-weight="700" fill="#38BDF8">ops.select_cpu(p, prev_cpu, flags)</text>
+  <text x="66" y="492" class="font-main small-note" fill="#CBD5E1">SMT 整物理核优先 (idle_smtmask + 配对 put) · cache_hot_ns 防乒乓</text>
+  <text x="66" y="504" class="font-mono" font-size="9.5" fill="#7DD3FC">Tier-0 命中空闲核直通 SCX_DSQ_LOCAL (零跳数快路径)</text>
+
+  <!-- Hook 2 -->
+  <rect x="54" y="518" width="344" height="58" rx="6" fill="#122847" stroke="#38BDF8" stroke-width="1"/>
+  <text x="66" y="536" class="font-mono" font-size="11.5" font-weight="700" fill="#38BDF8">ops.enqueue(p, enq_flags)</text>
+  <text x="66" y="553" class="font-main small-note" fill="#CBD5E1">Q10 定点老化 + debt 半衰(&gt;&gt;24) + 叠加 PIP 继承优先级</text>
+  <text x="66" y="568" class="font-mono" font-size="9.5" fill="#7DD3FC">vtime_key = ((1023-eff)&lt;&lt;48) | ((ts&gt;&gt;10)&amp;48b) | SCX_KICK_PREEMPT</text>
+
+  <!-- Hook 3 -->
+  <rect x="54" y="586" width="344" height="56" rx="6" fill="#122847" stroke="#38BDF8" stroke-width="1"/>
+  <text x="66" y="604" class="font-mono" font-size="11.5" font-weight="700" fill="#38BDF8">ops.dispatch(cpu, prev)</text>
+  <text x="66" y="621" class="font-main small-note" fill="#CBD5E1">P1→P6 确定性消费 · APS 保障/弹性借用 · Prefill 并发门控(&lt;=1)</text>
+  <text x="66" y="635" class="font-mono" font-size="9.5" fill="#7DD3FC">P6 有界 Work-Stealing: steal_max_probes=4, 间隔&gt;=500us</text>
+
+  <!-- Hook 4 -->
+  <rect x="54" y="652" width="344" height="56" rx="6" fill="#122847" stroke="#10B981" stroke-width="1"/>
+  <text x="66" y="670" class="font-mono" font-size="11.5" font-weight="700" fill="#34D399">ops.running / stopping / tick / quiescent</text>
+  <text x="66" y="687" class="font-main small-note" fill="#CBD5E1">RT/Decode 切入即拉频 scx_bpf_cpuperf_set(ONE)</text>
+  <text x="66" y="701" class="font-mono" font-size="9.5" fill="#6EE7B7">结算 APS + Bankruptcy 记 debt + 扣带宽令牌 + 解流唤醒</text>
+
+  <!-- Sub-panel B (Center): 6-Class DSQ Topology -->
+  <rect x="432" y="422" width="456" height="298" rx="8" fill="#0D1E36" stroke="#00D4FF" stroke-width="1.2"/>
+  <text x="446" y="444" class="font-main card-title" fill="#00D4FF">② 分级 DSQ 队列拓扑 (严禁同 DSQ 混用 FIFO/vtime)</text>
+
+  <!-- DSQ 0 -->
+  <rect x="446" y="456" width="428" height="34" rx="5" fill="#3B0D1D" stroke="#F43F5E" stroke-width="1.1"/>
+  <text x="456" y="477" class="font-mono" font-size="11" font-weight="700" fill="#FDA4AF">P0 · SCX_DSQ_LOCAL / LOCAL_ON</text>
+  <text x="678" y="477" class="font-main" font-size="10.5" fill="#FECDD3">FIFO + SCX_ENQ_PREEMPT 直通抢占</text>
+
+  <!-- DSQ 1 -->
+  <rect x="446" y="496" width="428" height="32" rx="5" fill="#2A1226" stroke="#FB7185" stroke-width="1"/>
+  <text x="456" y="516" class="font-mono" font-size="11" font-weight="700" fill="#FDA4AF">P1 · DSQ_RT_OVERFLOW (0x100)</text>
+  <text x="688" y="516" class="font-main" font-size="10.5" fill="#FBCFE8">vtime 有序 · 全核满载 RT 溢出兜底</text>
+
+  <!-- DSQ 2 -->
+  <rect x="446" y="534" width="428" height="32" rx="5" fill="#231642" stroke="#A78BFA" stroke-width="1"/>
+  <text x="456" y="554" class="font-mono" font-size="11" font-weight="700" fill="#C4B5FD">P2 · DSQ_RESCUE (0x101)</text>
+  <text x="650" y="554" class="font-main" font-size="10.5" fill="#DDD6FE">vtime · 饥饿救济(prio 880) &amp; APS 抢回</text>
+
+  <!-- DSQ 3 -->
+  <rect x="446" y="572" width="428" height="34" rx="5" fill="#0B2A4A" stroke="#00D4FF" stroke-width="1.2"/>
+  <text x="456" y="593" class="font-mono" font-size="11" font-weight="700" fill="#38BDF8">P3 · DSQ_DECODE_SHARED(llc) (0x200+llc)</text>
+  <text x="726" y="593" class="font-main" font-size="10.5" fill="#BAE6FD">vtime · 每 LLC 热点共享</text>
+
+  <!-- DSQ 4a & 4b -->
+  <rect x="446" y="612" width="208" height="44" rx="5" fill="#2E1E09" stroke="#F59E0B" stroke-width="1"/>
+  <text x="454" y="630" class="font-mono" font-size="10.5" font-weight="700" fill="#FCD34D">P4a · PREFILL_NORMAL</text>
+  <text x="454" y="647" class="font-mono" font-size="9.5" fill="#FDE68A">0x300+llc | BW_NORMAL | 4ms</text>
+
+  <rect x="666" y="612" width="208" height="44" rx="5" fill="#3B150E" stroke="#FB923C" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="674" y="630" class="font-mono" font-size="10.5" font-weight="700" fill="#FDBA74">P4b · PREFILL_THROTTLED</text>
+  <text x="674" y="647" class="font-mono" font-size="9.5" fill="#FED7AA">0x400+llc | 并发&lt;=1 | 1.5ms</text>
+
+  <!-- DSQ 5 -->
+  <rect x="446" y="662" width="428" height="32" rx="5" fill="#172030" stroke="#64748B" stroke-width="1"/>
+  <text x="456" y="682" class="font-mono" font-size="11" font-weight="700" fill="#CBD5E1">P5 · DSQ_BE_FALLBACK (0x500)</text>
+  <text x="664" y="682" class="font-main" font-size="10.5" fill="#94A3B8">vtime · 离线兜底 &amp; Bankruptcy Liveness</text>
+
+  <text x="446" y="711" class="font-mono" font-size="10" fill="#7DD3FC">每任务上下文: BPF_MAP_TYPE_TASK_STORAGE (128B) | 每核上下文: PERCPU_ARRAY (128B, 64B对齐)</text>
+
+  <!-- Sub-panel C (Right): 3 Microkernel Deterministic Engines -->
+  <rect x="908" y="422" width="492" height="298" rx="8" fill="#0D1E36" stroke="#10B981" stroke-width="1.2"/>
+  <text x="922" y="444" class="font-main card-title" fill="#34D399">③ 微内核确定性三大治理引擎 (纯 u64 零浮点无锁)</text>
+
+  <!-- Engine 1: APS + Bankruptcy -->
+  <rect x="922" y="456" width="464" height="80" rx="6" fill="#0C2A27" stroke="#10B981" stroke-width="1.1"/>
+  <text x="934" y="474" class="font-main card-title" font-size="12.5" fill="#34D399">A. QNX APS 50ms 滑动窗 + Bankruptcy 软熔断</text>
+  <text x="934" y="492" class="font-mono" font-size="10" fill="#A7F3D0">neuro_aps_domain_state (64B) · 保障配比 [250, 400, 250, 100]‰</text>
+  <text x="934" y="509" class="font-main small-note" fill="#CBD5E1">• 空闲 Work-Conserving 借用；拥塞强制回收 APS_GUARANTEED 保障核时</text>
+  <text x="934" y="525" class="font-main small-note" fill="#CBD5E1">• 超支记 debt_ns + 折半 slice，保留 Liveness Floor 彻底消除 50ms RT 锯齿</text>
+
+  <!-- Engine 2: Bounded-Chain PIP -->
+  <rect x="922" y="544" width="464" height="80" rx="6" fill="#1F123B" stroke="#A78BFA" stroke-width="1.1"/>
+  <text x="934" y="562" class="font-main card-title" font-size="12.5" fill="#C4B5FD">B. Bounded-Chain PIP + Partition Inheritance</text>
+  <text x="934" y="580" class="font-mono" font-size="10" fill="#DDD6FE">neuro_lock_ctx (64B) · D_max=8 (#pragma unroll) · held_locks[8]</text>
+  <text x="934" y="597" class="font-main small-note" fill="#CBD5E1">• 覆盖 KV-Cache / GPU Queue / IPC Ring 共享锁，栈上 O(D^2) 环路截断</text>
+  <text x="934" y="613" class="font-main small-note" fill="#CBD5E1">• 提权同时继承等待者 APS 计费域 (NEURO_TF_PIP_BILLING)，防持锁者饿死</text>
+
+  <!-- Engine 3: BW Token Bucket -->
+  <rect x="922" y="632" width="464" height="78" rx="6" fill="#2B1C08" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="934" y="650" class="font-main card-title" font-size="12.5" fill="#FCD34D">C. 每 LLC 显存/Cache 带宽感知令牌桶</text>
+  <text x="934" y="668" class="font-mono" font-size="10" fill="#FDE68A">neuro_bw_bucket (128B) · Cap=65536 | 迟滞带 8192 / 24576</text>
+  <text x="934" y="685" class="font-main small-note" fill="#CBD5E1">• 压力标量 P_load = 2*N_rt + N_dec 驱动补充速率纯右移降档 (&gt;&gt;1/&gt;&gt;2/&gt;&gt;4)</text>
+  <text x="934" y="701" class="font-main small-note" fill="#CBD5E1">• 节流锁死同 LLC 并发 Prefill &lt;= 1 核，将访存膨胀 alpha 压制在 1.25x 内</text>
+
+  <!-- Internal Kernel Arrows -->
+  <line x1="412" y1="546" x2="444" y2="546" stroke="#00D4FF" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <line x1="444" y1="614" x2="412" y2="614" stroke="#00D4FF" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <line x1="888" y1="505" x2="920" y2="505" stroke="#10B981" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+  <line x1="920" y1="584" x2="888" y2="584" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrowPurple)"/>
+  <line x1="920" y1="665" x2="888" y2="640" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrowAmber)"/>
+
+  <!-- User -> Kernel Arrows -->
+  <line x1="230" y1="350" x2="230" y2="418" stroke="#00D4FF" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <line x1="718" y1="350" x2="718" y2="418" stroke="#10B981" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+  <line x1="1150" y1="418" x2="1150" y2="352" stroke="#A78BFA" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+
+  <!-- ==================== LAYER 4: HARDWARE & MICROARCHITECTURE ==================== -->
+  <text x="32" y="766" class="font-main sec-label">LAYER 4 · 多核微架构执行面与内核安全兜底 (SMT / LLC / DDR-HBM / CPUFREQ / WATCHDOG)</text>
+
+  <!-- LLC Domain 0 -->
+  <rect x="28" y="776" width="460" height="122" rx="8" fill="#0D192B" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="44" y="798" class="font-mono card-title" fill="#38BDF8">LLC / NUMA Domain 0 (共享 L3 Cache + 内存通道 0)</text>
+  <rect x="44" y="808" width="96" height="44" rx="5" fill="#3B0D1D" stroke="#F43F5E" stroke-width="1"/>
+  <text x="92" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#FDA4AF">Core 0 (SMT)</text>
+  <text x="92" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#FECDD3">RT | Sibling Idle</text>
+
+  <rect x="152" y="808" width="96" height="44" rx="5" fill="#0B2A4A" stroke="#00D4FF" stroke-width="1"/>
+  <text x="200" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#38BDF8">Core 1 (SMT)</text>
+  <text x="200" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#BAE6FD">Decode | OPP=1</text>
+
+  <rect x="260" y="808" width="96" height="44" rx="5" fill="#0B2A4A" stroke="#00D4FF" stroke-width="1"/>
+  <text x="308" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#38BDF8">Core 2 (SMT)</text>
+  <text x="308" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#BAE6FD">Decode | 热亲和</text>
+
+  <rect x="368" y="808" width="106" height="44" rx="5" fill="#3B150E" stroke="#F59E0B" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="421" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#FCD34D">Core 3 (Throt)</text>
+  <text x="421" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#FDE68A">Prefill &lt;= 1核</text>
+
+  <rect x="44" y="860" width="430" height="26" rx="4" fill="#13253F" stroke="#1E3A5F" stroke-width="1"/>
+  <text x="259" y="877" text-anchor="middle" class="font-main small-note" fill="#93C5FD">SMT 同核驱逐保护 L1/L2/ROB · LLC 热亲和保留 KV-Cache · 令牌桶隔离 DDR/HBM 带宽</text>
+
+  <!-- LLC Domain 1 -->
+  <rect x="508" y="776" width="440" height="122" rx="8" fill="#0D192B" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="524" y="798" class="font-mono card-title" fill="#38BDF8">LLC / NUMA Domain 1..N (独立令牌桶 + 跨核防抖窃取)</text>
+  <rect x="524" y="808" width="128" height="44" rx="5" fill="#0B2A4A" stroke="#00D4FF" stroke-width="1"/>
+  <text x="588" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#38BDF8">Core 4..5</text>
+  <text x="588" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#BAE6FD">Decode / RT 优先</text>
+
+  <rect x="664" y="808" width="128" height="44" rx="5" fill="#2E1E09" stroke="#F59E0B" stroke-width="1"/>
+  <text x="728" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#FCD34D">Core 6</text>
+  <text x="728" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#FDE68A">Prefill / 弹性借用</text>
+
+  <rect x="804" y="808" width="128" height="44" rx="5" fill="#172030" stroke="#64748B" stroke-width="1"/>
+  <text x="868" y="826" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#CBD5E1">Core 7</text>
+  <text x="868" y="842" text-anchor="middle" class="font-mono" font-size="9.5" fill="#94A3B8">BE / Rescue 兜底</text>
+
+  <rect x="524" y="860" width="408" height="26" rx="4" fill="#13253F" stroke="#1E3A5F" stroke-width="1"/>
+  <text x="728" y="877" text-anchor="middle" class="font-main small-note" fill="#93C5FD">迁移冷却 mig_cooldown_ns=5ms · 负载差滞回&gt;=2 · 最小窃取间隔 500us</text>
+
+  <!-- Safety & Ecosystem Card -->
+  <rect x="968" y="776" width="444" height="122" rx="8" fill="#0B221E" stroke="#10B981" stroke-width="1.2"/>
+  <text x="984" y="798" class="font-main card-title" fill="#34D399">安全兜底与国产操作系统生态协同</text>
+  <text x="984" y="820" class="font-main card-sub">• SCX Watchdog (timeout_ms=5000ms) + SysRq-S：异常秒级无损回退 EEVDF</text>
+  <text x="984" y="840" class="font-main card-sub">• BPF Verifier 静态验证：&lt;2us 热路径 O(1)/O(D_max=8)，栈帧 &lt; 256B</text>
+  <text x="984" y="860" class="font-main card-sub">• 协同 openEuler (SMT 驱逐/混部 QoS) 与 OpenHarmony (RTG 阶段调频)</text>
+  <text x="984" y="882" class="font-mono" font-size="10" fill="#6EE7B7">零内核补丁侵入 · 热加载 · 双许可 (BPF GPL-2.0 / Control&amp;Sim Apache-2.0)</text>
+
+  <!-- Kernel -> Hardware Arrows -->
+  <line x1="250" y1="736" x2="250" y2="772" stroke="#00D4FF" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <line x1="720" y1="736" x2="720" y2="772" stroke="#00D4FF" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <line x1="1180" y1="736" x2="1180" y2="772" stroke="#10B981" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+</svg>

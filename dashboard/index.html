@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroSched-RT · 异构 AI 推理确定性调度框架交互式演示看板</title>
+<style>
+  :root {
+    --bg-0: #050b16;
+    --bg-1: #0b1526;
+    --bg-2: #112038;
+    --bg-card: rgba(13, 25, 45, 0.88);
+    --border: #1d3557;
+    --border-bright: #00d4ff55;
+    --text-0: #f8fafc;
+    --text-1: #cbd5e1;
+    --text-2: #94a3b8;
+    --cyan: #00d4ff;
+    --blue: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #f43f5e;
+    --purple: #a855f7;
+    --slate: #64748b;
+    --font-sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 12% 10%, #0d2240 0%, var(--bg-0) 50%, #040914 100%);
+    color: var(--text-0);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .container { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+
+  /* Header */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 18px 22px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(14, 32, 58, 0.95), rgba(8, 20, 38, 0.95));
+    border: 1px solid var(--border); box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    position: relative; overflow: hidden;
+  }
+  .topbar::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(180deg, var(--cyan), var(--green));
+  }
+  .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+  .brand .pill {
+    font-family: var(--font-mono); font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(0, 212, 255, 0.14); border: 1px solid var(--cyan); color: var(--cyan);
+  }
+  .brand p { font-size: 12.5px; color: var(--text-2); margin-top: 4px; }
+  .provenance-box {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+  }
+  .provenance-badge {
+    font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 8px;
+    background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7;
+  }
+  .env-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px;
+  }
+  .tab-btn {
+    background: var(--bg-1); color: var(--text-1); border: 1px solid var(--border);
+    padding: 9px 18px; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+    font-family: var(--font-sans); transition: all 0.18s ease;
+  }
+  .tab-btn:hover { border-color: var(--cyan); color: var(--text-0); transform: translateY(-1px); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(16,185,129,0.16));
+    border-color: var(--cyan); color: var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 212, 255, 0.18);
+  }
+
+  /* Panels & Controls */
+  .panel { display: none; animation: fadeIn 0.22s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .control-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 16px; border-radius: 12px;
+    background: var(--bg-card); border: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn-group-label { font-size: 12px; color: var(--text-2); margin-right: 4px; font-weight: 600; }
+  .seg-btn {
+    background: #091322; color: var(--text-1); border: 1px solid var(--border);
+    padding: 6px 13px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    font-family: var(--font-sans); transition: all 0.15s;
+  }
+  .seg-btn:hover { border-color: var(--blue); color: #fff; }
+  .seg-btn.active { background: var(--cyan); color: #050b16; border-color: var(--cyan); }
+  .seg-btn.warn.active { background: var(--amber); color: #050b16; border-color: var(--amber); }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px; margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px 18px; position: relative; overflow: hidden;
+  }
+  .kpi-card::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent, var(--cyan));
+  }
+  .kpi-title { font-size: 12px; color: var(--text-2); font-weight: 600; }
+  .kpi-val { font-family: var(--font-mono); font-size: 26px; font-weight: 700; margin: 6px 0 4px; color: var(--text-0); }
+  .kpi-sub { font-size: 12px; color: var(--text-2); }
+  .kpi-delta { font-family: var(--font-mono); font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; }
+  .delta-good { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+  .delta-bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+  .delta-info { background: rgba(0, 212, 255, 0.15); color: #7dd3fc; }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text-0); }
+  .card-sub { font-size: 12px; color: var(--text-2); }
+  .two-col { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  @media (max-width: 1080px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Canvas containers */
+  .canvas-wrap { position: relative; width: 100%; }
+  canvas { display: block; width: 100%; border-radius: 8px; background: #07101f; border: 1px solid #152845; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 999; display: none;
+    background: rgba(5, 11, 22, 0.96); border: 1px solid var(--cyan); border-radius: 8px;
+    padding: 8px 11px; font-size: 12px; color: var(--text-0); box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    font-family: var(--font-mono); max-width: 320px;
+  }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-1); align-items: center; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #162945; white-space: nowrap; }
+  th { color: var(--text-2); font-family: var(--font-sans); font-weight: 600; background: #081324; }
+  th:first-child, td:first-child { text-align: left; font-family: var(--font-sans); font-weight: 600; }
+  tr.row-highlight { background: rgba(0, 212, 255, 0.08); }
+  tr.row-highlight td { color: #e0f2fe; font-weight: 700; }
+  tr:hover { background: rgba(56, 189, 248, 0.06); }
+
+  /* Replay Controls */
+  .replay-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 10px 14px; background: #081324; border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 12px;
+  }
+  .replay-slider { flex: 1; min-width: 220px; accent-color: var(--cyan); cursor: pointer; }
+  .live-readout {
+    font-family: var(--font-mono); font-size: 12px; color: var(--cyan);
+    background: #050d1a; border: 1px solid #1b365d; padding: 5px 10px; border-radius: 6px;
+  }
+
+  /* Empty / Error Box */
+  .missing-box {
+    max-width: 780px; margin: 60px auto; padding: 28px 32px; border-radius: 14px;
+    background: #141226; border: 1px solid var(--amber); text-align: left;
+  }
+  .missing-box h2 { color: var(--amber); margin-bottom: 10px; }
+  .missing-box pre {
+    background: #060c18; border: 1px solid var(--border); padding: 12px 14px;
+    border-radius: 8px; margin: 12px 0; font-family: var(--font-mono); color: #7dd3fc; overflow-x: auto;
+  }
+
+  /* Diagrams Viewer */
+  .svg-frame {
+    width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #070e1a;
+    padding: 8px;
+  }
+  .svg-frame img { width: 100%; height: auto; display: block; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>
+        <span>⚡ NeuroSched-RT</span>
+        <span class="pill">Linux 6.12+ sched_ext</span>
+        <span class="pill">RFC-001 v1.1</span>
+      </h1>
+      <p>融合实时微内核思想 (QNX APS + Bounded-Chain PIP) 与显存/LLC 带宽令牌桶的异构 AI 推理确定性调度看板 · 作者：周宏宝 (BUPT)</p>
+    </div>
+    <div class="provenance-box">
+      <div class="provenance-badge" id="provenanceBadge">数据口径：高精度周期级仿真引擎 (sim_core/cpp_engine) 本机实测输出</div>
+      <div class="env-meta" id="envMeta">正在加载 dashboard/data.js ...</div>
+    </div>
+  </header>
+
+  <!-- Main Nav -->
+  <nav class="nav-bar" id="navBar">
+    <button class="tab-btn active" data-tab="scenarios">📊 4 大场景性能基准</button>
+    <button class="tab-btn" data-tab="ablation">🔬 7 位开关消融拆解</button>
+    <button class="tab-btn" data-tab="replay">🎬 多核甘特图 &amp; 带宽令牌桶回放</button>
+    <button class="tab-btn" data-tab="guardrails">🛡️ 红队对抗 &amp; 万级压力护栏</button>
+    <button class="tab-btn" data-tab="diagrams">🗺️ 系统全景与时序机理图</button>
+  </nav>
+
+  <!-- Missing data fallback -->
+  <div id="missingDataView" class="missing-box" style="display:none;">
+    <h2>⚠️ 尚未检测到真实压测数据包 (dashboard/data.js)</h2>
+    <p style="color:var(--text-1); font-size:13.5px;">
+      NeuroSched-RT 严守“绝不内置任何伪造或硬编码假数据”的红线。请先在项目根目录运行全量仿真压测并将真实结果注入看板：
+    </p>
+    <pre>python benchmarks/run_benchmarks.py
+python dashboard/build_dashboard_data.py</pre>
+    <p style="color:var(--text-2); font-size:12.5px;">完成后直接刷新本页面（支持本地 file:// 协议零跨域打开）。</p>
+  </div>
+
+  <!-- App Root -->
+  <main id="appRoot" style="display:none;">
+    <!-- ==================== TAB 1: SCENARIOS ==================== -->
+    <section class="panel active" id="tab-scenarios">
+      <div class="control-strip">
+        <div class="btn-group" id="scSelector">
+          <span class="btn-group-label">工作负载场景：</span>
+          <button class="seg-btn active" data-sc="ai_rt_mixed">AI + 实时混部</button>
+          <button class="seg-btn" data-sc="burst_spike">极端突发尖峰</button>
+          <button class="seg-btn" data-sc="chat_stream">高并发对话流</button>
+          <button class="seg-btn" data-sc="batch">纯批处理对照</button>
+        </div>
+        <div class="btn-group" id="tierSelector">
+          <span class="btn-group-label">观测域 Tier：</span>
+          <button class="seg-btn active" data-tier="AI_DECODE">Tier-1 AI_DECODE</button>
+          <button class="seg-btn" data-tier="RT_CRITICAL">Tier-0 RT_CRITICAL</button>
+          <button class="seg-btn" data-tier="AI_PREFILL">Tier-2 AI_PREFILL</button>
+          <button class="seg-btn" data-tier="BEST_EFFORT">Tier-3 BEST_EFFORT</button>
+        </div>
+        <div class="btn-group">
+          <button class="seg-btn warn" id="toggleLogScale">Y 轴：对数 (Log)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="scKpiGrid"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="scChartTitle">分位数响应延迟对比 (P50 / P95 / P99 / P99.9)</div>
+              <div class="card-sub" id="scChartSub">多随机种子聚合均值，悬停柱体查看精确数值与标准差</div>
+            </div>
+            <div class="legend" id="policyLegend"></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="scBarCanvas" height="330"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">吞吐量 vs SLA 违约率综合权衡</div>
+              <div class="card-sub">越靠右下角（高吞吐 + 低违约率）代表综合调度质量越优</div>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="scParetoCanvas" height="330"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">当前场景 4 策略全量实测指标明细表（跨种子聚合均值）</div>
+            <div class="card-sub">完整展示延迟分位、SLA 违约率、吞吐、迁移率、PIP/节流触发次数与调度决策纳秒开销</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="scDetailTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ABLATION ==================== -->
+    <section class="panel" id="tab-ablation">
+      <div class="control-strip">
+        <div class="btn-group" id="abScSelector">
+          <span class="btn-group-label">消融场景：</span>
+          <button class="seg-btn active" data-absc="ai_rt_mixed">ai_rt_mixed (核心混部)</button>
+          <button class="seg-btn" data-absc="burst_spike">burst_spike (极端突发)</button>
+        </div>
+        <div class="btn-group" id="abMetricSelector">
+          <span class="btn-group-label">观测退化指标：</span>
+          <button class="seg-btn active" data-abm="decode_p99">Decode P99 (ms)</button>
+          <button class="seg-btn" data-abm="decode_p999">Decode P99.9 (ms)</button>
+          <button class="seg-btn" data-abm="rt_p99">RT P99 (ms)</button>
+          <button class="seg-btn" data-abm="sla">整体 SLA 违约率 (%)</button>
+          <button class="seg-btn" data-abm="be_wait">BE 最大等待 (ms)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="abChartTitle">7 位特性开关单因子消融退化分析（相对 Full NeuroSched-RT 0x7F）</div>
+            <div class="card-sub">逐一剥离 PIP、带宽令牌桶、QNX APS、防饥饿老化、防乒乓与 SMT 隔离后的真实性能退化量化</div>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="abCanvas" height="340"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">消融配置矩阵明细（精确对齐 neuro_sched_cfg.flags 位掩码）</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="abTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GANTT & TOKEN BUCKET REPLAY ==================== -->
+    <section class="panel" id="tab-replay">
+      <div class="control-strip">
+        <div class="btn-group" id="repScSelector">
+          <span class="btn-group-label">轨迹场景：</span>
+          <button class="seg-btn active" data-repsc="ai_rt_mixed">ai_rt_mixed</button>
+          <button class="seg-btn" data-repsc="burst_spike">burst_spike</button>
+        </div>
+        <div class="btn-group" id="repPolSelector">
+          <span class="btn-group-label">对比视图：</span>
+          <button class="seg-btn active" data-reppol="both">EEVDF vs NeuroSched-RT 双轨对照</button>
+          <button class="seg-btn" data-reppol="neurosched_rt">仅看 NeuroSched-RT</button>
+          <button class="seg-btn" data-reppol="eevdf">仅看 Linux EEVDF</button>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="swatch" style="background:#f43f5e"></i>Tier-0 RT</span>
+          <span class="legend-item"><i class="swatch" style="background:#00d4ff"></i>Tier-1 Decode</span>
+          <span class="legend-item"><i class="swatch" style="background:#f59e0b"></i>Tier-2 Prefill</span>
+          <span class="legend-item"><i class="swatch" style="background:#64748b"></i>Tier-3 BE</span>
+          <span class="legend-item"><i class="swatch" style="background:#a855f7"></i>PIP 提权</span>
+        </div>
+      </div>
+
+      <div class="replay-bar">
+        <button class="seg-btn active" id="btnPlayPause">▶ 播放回放</button>
+        <button class="seg-btn" id="btnResetReplay">↺ 归零</button>
+        <select id="replaySpeed" class="seg-btn" style="background:#091322;color:#f8fafc;">
+          <option value="0.25">速度 0.25x</option>
+          <option value="0.5">速度 0.5x</option>
+          <option value="1" selected>速度 1.0x</option>
+          <option value="2">速度 2.0x</option>
+          <option value="4">速度 4.0x</option>
+        </select>
+        <input type="range" id="replaySlider" class="replay-slider" min="0" max="1000" value="1000">
+        <div class="live-readout" id="replayReadout">t = 0.00 ms</div>
+      </div>
+
+      <div class="card" id="eevdfGanttCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color:#fda4af;">❌ 对照组：Linux 6.6+ EEVDF 多核调度真实轨迹</div>
+            <div class="card-sub" id="eevdfTraceMeta">加载轨迹元数据中...</div>
+          </div>
+          <div class="live-readout" id="eevdfLiveStats">活跃核监控</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="eevdfGanttCanvas" height="230"></canvas>
+        </div>
+      </div>
+
+      <div class="card" id="neuroGanttCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color:#6ee7b7;">✅ 实验组：NeuroSched-RT 多核调度真实轨迹 + 最活跃 LLC 带宽令牌桶水位同步回放</div>
+            <div class="card-sub" id="neuroTraceMeta">加载轨迹元数据中...</div>
+          </div>
+          <div class="live-readout" id="neuroLiveStats">令牌桶水位监控</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="neuroGanttCanvas" height="230"></canvas>
+        </div>
+        <div class="canvas-wrap" style="margin-top:10px;">
+          <canvas id="bwBucketCanvas" height="150"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GUARDRAILS & STRESS 10K ==================== -->
+    <section class="panel" id="tab-guardrails">
+      <div class="kpi-grid" id="guardKpiGrid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">红队零饥饿验证：adversarial_starvation (低优 BE 最大等待时间对比)</div>
+              <div class="card-sub">检验高优恶意洪峰冲击下，QNX APS + 80ms 防饥饿救济对最坏等待上界的锁死能力</div>
+            </div>
+          </div>
+          <canvas id="guardStarveCanvas" height="280"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">红队防乒乓验证：adversarial_pingpong (跨核迁移率对比)</div>
+              <div class="card-sub">检验 mig_cooldown_ns=5ms + 滞回阈值=2 对高频核间迁移风暴的拦截能力</div>
+            </div>
+          </div>
+          <canvas id="guardPingpongCanvas" height="280"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">红队对抗 &amp; 10,000+ 万级并发极限验证全量汇总表</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="guardTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: DIAGRAMS ==================== -->
+    <section class="panel" id="tab-diagrams">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">图 1：NeuroSched-RT 系统全景架构与 Linux 6.12+ sched_ext 双轨协同视图</div>
+            <div class="card-sub">源文件：docs/diagrams/neurosched_architecture.svg</div>
+          </div>
+        </div>
+        <div class="svg-frame">
+          <img src="../docs/diagrams/neurosched_architecture.svg" alt="NeuroSched-RT 系统全景架构图">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">图 2：APS + Bounded-Chain PIP + 显存/Cache 带宽令牌桶抑制 Decode P99 尾延迟时序机理图</div>
+            <div class="card-sub">源文件：docs/diagrams/neurosched_pipeline_pip_bw.svg</div>
+          </div>
+        </div>
+        <div class="svg-frame">
+          <img src="../docs/diagrams/neurosched_pipeline_pip_bw.svg" alt="NeuroSched-RT 时序机理图">
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- 本地 file:// 零跨域加载真实压测数据包 -->
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const DATA = window.NEUROSCHED_BENCH_DATA;
+  const tooltip = document.getElementById("tooltip");
+
+  // Tab navigation works regardless of data presence
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const target = document.getElementById("tab-" + btn.dataset.tab);
+      if (target) target.classList.add("active");
+      if (DATA) {
+        if (btn.dataset.tab === "scenarios") renderScenarioTab();
+        if (btn.dataset.tab === "ablation") renderAblationTab();
+        if (btn.dataset.tab === "replay") renderReplayFrame();
+        if (btn.dataset.tab === "guardrails") renderGuardrailsTab();
+      }
+    });
+  });
+
+  if (!DATA) {
+    document.getElementById("missingDataView").style.display = "block";
+    document.getElementById("envMeta").textContent = "未加载 data.js（请先执行压测与打包脚本）";
+    return;
+  }
+
+  document.getElementById("appRoot").style.display = "block";
+  const env = DATA.environment || {};
+  document.getElementById("provenanceBadge").textContent =
+    "数据口径：" + (env.data_provenance || "高精度周期级仿真引擎 (sim_core/cpp_engine) 本机实测输出");
+  document.getElementById("envMeta").textContent =
+    `拓扑: ${env.cpus || 8} CPUs / ${env.llcs || 2} LLCs | 仿真窗: ${env.duration_ms || 2000}ms | Seeds: [${(env.seeds || []).join(", ")}] | 打包时间: ${DATA.bundled_at || ""}`;
+
+  // Constants & Theme
+  const POLICIES = ["fifo", "eevdf", "static_prio", "neurosched_rt"];
+  const POLICY_META = {
+    fifo:          { label: "Linux FIFO (RT限流)", color: "#f59e0b" },
+    eevdf:         { label: "Linux 6.6+ EEVDF",    color: "#f43f5e" },
+    static_prio:   { label: "Static Prio",         color: "#a855f7" },
+    neurosched_rt: { label: "NeuroSched-RT",       color: "#00d4ff" },
+  };
+  const TIER_COLORS = ["#f43f5e", "#00d4ff", "#f59e0b", "#64748b"];
+  const TIER_NAMES = ["RT_CRITICAL", "AI_DECODE", "AI_PREFILL", "BEST_EFFORT"];
+
+  // State
+  let curScenario = "ai_rt_mixed";
+  let curTier = "AI_DECODE";
+  let useLogScale = true;
+  let curAbScenario = "ai_rt_mixed";
+  let curAbMetric = "decode_p99";
+  let curRepScenario = "ai_rt_mixed";
+  let curRepView = "both";
+  let replayPlaying = false;
+  let replayProgress = 1.0; // [0..1]
+  let replayLastTs = 0;
+  let hitBoxes = []; // For bar chart tooltips
+
+  function gMean(obj, key, fallback = 0) {
+    if (!obj || !obj[key]) return fallback;
+    return typeof obj[key] === "object" ? Number(obj[key].mean || 0) : Number(obj[key] || 0);
+  }
+  function gMax(obj, key, fallback = 0) {
+    if (!obj || !obj[key]) return fallback;
+    return typeof obj[key] === "object" ? Number(obj[key].max || 0) : Number(obj[key] || 0);
+  }
+  function gStd(obj, key) {
+    if (!obj || !obj[key] || typeof obj[key] !== "object") return 0;
+    return Number(obj[key].std || 0);
+  }
+  function fmt(v, digits = 2) {
+    if (!isFinite(v)) return "0";
+    return Number(v).toFixed(digits);
+  }
+
+  function setupCanvas(canvas, cssHeight) {
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width || 900));
+    const h = cssHeight || canvas.height || 300;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function showTip(e, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = "block";
+    const x = Math.min(window.innerWidth - 330, e.clientX + 14);
+    const y = Math.min(window.innerHeight - 120, e.clientY + 14);
+    tooltip.style.left = Math.max(8, x) + "px";
+    tooltip.style.top = Math.max(8, y) + "px";
+  }
+  function hideTip() { tooltip.style.display = "none"; }
+
+  // Policy legend
+  document.getElementById("policyLegend").innerHTML = POLICIES.map(p =>
+    `<span class="legend-item"><i class="swatch" style="background:${POLICY_META[p].color}"></i>${POLICY_META[p].label}</span>`
+  ).join("");
+
+  // ==================== TAB 1: SCENARIOS ====================
+  document.querySelectorAll("#scSelector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#scSelector .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curScenario = btn.dataset.sc;
+      // batch 场景自动切到 AI_PREFILL 或 BEST_EFFORT 更直观
+      if (curScenario === "batch" && (curTier === "RT_CRITICAL" || curTier === "AI_DECODE")) {
+        const scObj = (DATA.scenarios[curScenario] || {}).neurosched_rt;
+        if (scObj && gMean(scObj.tiers.AI_DECODE, "completed_tasks") === 0) {
+          curTier = "AI_PREFILL";
+          document.querySelectorAll("#tierSelector .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === curTier));
+        }
+      }
+      renderScenarioTab();
+    });
+  });
+
+  document.querySelectorAll("#tierSelector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#tierSelector .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curTier = btn.dataset.tier;
+      renderScenarioTab();
+    });
+  });
+
+  const logBtn = document.getElementById("toggleLogScale");
+  logBtn.classList.add("active");
+  logBtn.addEventListener("click", () => {
+    useLogScale = !useLogScale;
+    logBtn.classList.toggle("active", useLogScale);
+    logBtn.textContent = useLogScale ? "Y 轴：对数 (Log)" : "Y 轴：线性 (Linear)";
+    renderScenarioTab();
+  });
+
+  function renderScenarioTab() {
+    const scData = DATA.scenarios[curScenario];
+    if (!scData) return;
+    const nr = scData.neurosched_rt || {};
+    const ev = scData.eevdf || {};
+
+    // KPI Cards
+    const nrT = (nr.tiers || {})[curTier] || {};
+    const evT = (ev.tiers || {})[curTier] || {};
+    const nrP99 = gMean(nrT, "resp_p99_ms");
+    const evP99 = gMean(evT, "resp_p99_ms");
+    const nrP999 = gMean(nrT, "resp_p999_ms");
+    const evP999 = gMean(evT, "resp_p999_ms");
+    const p99Drop = evP99 > 1e-6 ? ((evP99 - nrP99) / evP99 * 100) : 0;
+    const p999Drop = evP999 > 1e-6 ? ((evP999 - nrP999) / evP999 * 100) : 0;
+
+    const nrSla = gMean(nr.global, "overall_sla_violation_pct");
+    const evSla = gMean(ev.global, "overall_sla_violation_pct");
+    const nrTps = gMean(nr.global, "throughput_tasks_per_sec");
+    const evTps = gMean(ev.global, "throughput_tasks_per_sec");
+    const nrOvh = gMean(nr.global, "sched_overhead_avg_ns");
+
+    document.getElementById("scKpiGrid").innerHTML = `
+      <div class="kpi-card" style="--accent:#00d4ff">
+        <div class="kpi-title">${curTier} 响应延迟 P99 (NeuroSched-RT)</div>
+        <div class="kpi-val">${fmt(nrP99, 2)} <span style="font-size:14px;color:var(--text-2)">ms</span></div>
+        <div class="kpi-sub">vs EEVDF ${fmt(evP99, 2)} ms <span class="kpi-delta ${p99Drop >= 0 ? 'delta-good' : 'delta-bad'}">${p99Drop >= 0 ? '↓' : '↑'} ${fmt(Math.abs(p99Drop), 1)}%</span></div>
+      </div>
+      <div class="kpi-card" style="--accent:#10b981">
+        <div class="kpi-title">${curTier} 极端长尾 P99.9 (NeuroSched-RT)</div>
+        <div class="kpi-val">${fmt(nrP999, 2)} <span style="font-size:14px;color:var(--text-2)">ms</span></div>
+        <div class="kpi-sub">vs EEVDF ${fmt(evP999, 2)} ms <span class="kpi-delta ${p999Drop >= 0 ? 'delta-good' : 'delta-bad'}">${p999Drop >= 0 ? '↓' : '↑'} ${fmt(Math.abs(p999Drop), 1)}%</span></div>
+      </div>
+      <div class="kpi-card" style="--accent:#a855f7">
+        <div class="kpi-title">全系统 SLA 违约率</div>
+        <div class="kpi-val">${fmt(nrSla, 2)}<span style="font-size:14px;color:var(--text-2)">%</span></div>
+        <div class="kpi-sub">EEVDF 违约率 ${fmt(evSla, 2)}% <span class="kpi-delta delta-good">减少 ${fmt(evSla - nrSla, 2)} pp</span></div>
+      </div>
+      <div class="kpi-card" style="--accent:#f59e0b">
+        <div class="kpi-title">系统吞吐 &amp; 调度决策开销</div>
+        <div class="kpi-val">${fmt(nrTps, 0)} <span style="font-size:13px;color:var(--text-2)">tasks/s</span></div>
+        <div class="kpi-sub">EEVDF ${fmt(evTps, 0)}/s | 均值开销 <span class="kpi-delta delta-info">${fmt(nrOvh, 0)} ns/op</span></div>
+      </div>
+    `;
+
+    document.getElementById("scChartTitle").textContent = `[${curScenario}] · ${curTier} 响应延迟分位对比 (P50 / P95 / P99 / P99.9)`;
+    drawScenarioBars(scData);
+    drawParetoChart(scData);
+    renderScenarioTable(scData);
+  }
+
+  function drawScenarioBars(scData) {
+    const canvas = document.getElementById("scBarCanvas");
+    const { ctx, w, h } = setupCanvas(canvas, 330);
+    const pad = { l: 58, r: 20, t: 22, b: 42 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+
+    const groups = [
+      { key: "resp_p50_ms", label: "P50 (中位数)" },
+      { key: "resp_p95_ms", label: "P95" },
+      { key: "resp_p99_ms", label: "P99 (尾延迟)" },
+      { key: "resp_p999_ms", label: "P99.9 (极限尾)" },
+    ];
+
+    let maxVal = 0.1;
+    groups.forEach(g => {
+      POLICIES.forEach(p => {
+        const v = gMean(((scData[p] || {}).tiers || {})[curTier], g.key);
+        if (v > maxVal) maxVal = v;
+      });
+    });
+
+    const minLog = 0.05;
+    const maxLog = Math.max(1.0, maxVal * 1.45);
+    const yMap = (v) => {
+      if (useLogScale) {
+        const clamped = Math.max(minLog, v);
+        const frac = (Math.log10(clamped) - Math.log10(minLog)) / (Math.log10(maxLog) - Math.log10(minLog));
+        return pad.t + ch * (1 - Math.max(0, Math.min(1, frac)));
+      }
+      return pad.t + ch * (1 - Math.max(0, Math.min(1, v / (maxVal * 1.18))));
+    };
+
+    // Grid lines
+    ctx.strokeStyle = "#162a47";
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "right";
+    const ticks = useLogScale
+      ? [0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(t => t >= minLog && t <= maxLog)
+      : [0, 0.25, 0.5, 0.75, 1].map(f => maxVal * 1.18 * f);
+
+    ticks.forEach(tv => {
+      const y = yMap(tv);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillText(tv >= 10 ? tv.toFixed(0) + "ms" : tv.toFixed(1) + "ms", pad.l - 8, y + 4);
+    });
+
+    // Bars
+    hitBoxes = [];
+    const grpW = cw / groups.length;
+    const barW = Math.min(34, (grpW - 32) / POLICIES.length);
+    const totalBarsW = barW * POLICIES.length + 6 * (POLICIES.length - 1);
+
+    groups.forEach((g, gi) => {
+      const gx = pad.l + gi * grpW + (grpW - totalBarsW) / 2;
+      POLICIES.forEach((p, pi) => {
+        const tObj = ((scData[p] || {}).tiers || {})[curTier];
+        const v = gMean(tObj, g.key);
+        const sd = gStd(tObj, g.key);
+        const bx = gx + pi * (barW + 6);
+        const by = yMap(v);
+        const bh = Math.max(2, pad.t + ch - by);
+
+        ctx.fillStyle = POLICY_META[p].color;
+        ctx.globalAlpha = p === "neurosched_rt" ? 0.98 : 0.82;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, barW, bh, [4, 4, 0, 0]) : ctx.rect(bx, by, barW, bh);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        if (p === "neurosched_rt") {
+          ctx.strokeStyle = "#e0f2fe";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.lineWidth = 1;
+        }
+
+        // Value label above bar
+        ctx.fillStyle = p === "neurosched_rt" ? "#7dd3fc" : "#cbd5e1";
+        ctx.font = (p === "neurosched_rt" ? "bold " : "") + "10px Consolas, monospace";
+        ctx.textAlign = "center";
+        if (v > 0) ctx.fillText(v >= 100 ? v.toFixed(0) : v.toFixed(1), bx + barW / 2, Math.max(pad.t + 10, by - 5));
+
+        hitBoxes.push({ x: bx, y: by, w: barW, h: bh, policy: p, group: g.label, val: v, std: sd });
+      });
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 12px Microsoft YaHei, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(g.label, pad.l + gi * grpW + grpW / 2, h - 14);
+    });
+  }
+
+  document.getElementById("scBarCanvas").addEventListener("mousemove", e => {
+    const rect = e.target.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const hit = hitBoxes.find(b => mx >= b.x && mx <= b.x + b.w && my >= b.y - 10 && my <= b.y + b.h);
+    if (hit) {
+      showTip(e, `<div style="color:${POLICY_META[hit.policy].color};font-weight:700">${POLICY_META[hit.policy].label}</div>` +
+        `<div>${curTier} · ${hit.group}</div><div>均值: <b>${fmt(hit.val, 3)} ms</b> (±${fmt(hit.std, 3)})</div>`);
+    } else hideTip();
+  });
+  document.getElementById("scBarCanvas").addEventListener("mouseleave", hideTip);
+
+  function drawParetoChart(scData) {
+    const canvas = document.getElementById("scParetoCanvas");
+    const { ctx, w, h } = setupCanvas(canvas, 330);
+    const pad = { l: 54, r: 28, t: 26, b: 46 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+
+    const pts = POLICIES.map(p => ({
+      p,
+      tps: gMean((scData[p] || {}).global, "throughput_tasks_per_sec"),
+      sla: gMean((scData[p] || {}).global, "overall_sla_violation_pct"),
+      ovh: gMean((scData[p] || {}).global, "sched_overhead_avg_ns"),
+    }));
+
+    const minX = Math.max(0, Math.min(...pts.map(d => d.tps)) * 0.85);
+    const maxX = Math.max(10, Math.max(...pts.map(d => d.tps)) * 1.12);
+    const maxY = Math.max(5, Math.max(...pts.map(d => d.sla)) * 1.2);
+
+    const xMap = x => pad.l + ((x - minX) / Math.max(1, maxX - minX)) * cw;
+    const yMap = y => pad.t + ch * (1 - y / maxY);
+
+    // Ideal corner shading (bottom-right)
+    const grad = ctx.createRadialGradient(w - pad.r, pad.t + ch, 10, w - pad.r, pad.t + ch, cw * 0.65);
+    grad.addColorStop(0, "rgba(16, 185, 129, 0.16)");
+    grad.addColorStop(1, "rgba(16, 185, 129, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(pad.l, pad.t, cw, ch);
+
+    ctx.strokeStyle = "#162a47";
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px Consolas, monospace";
+    for (let i = 0; i <= 4; i++) {
+      const yv = (maxY / 4) * i;
+      const y = yMap(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(yv.toFixed(1) + "%", pad.l - 7, y + 4);
+
+      const xv = minX + ((maxX - minX) / 4) * i;
+      const x = xMap(xv);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ch); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(xv.toFixed(0), x, h - 22);
+    }
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px Microsoft YaHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("吞吐量 (tasks/s) → 越右越高", pad.l + cw / 2, h - 6);
+
+    ctx.fillStyle = "#34d399";
+    ctx.textAlign = "right";
+    ctx.fillText("★ 帕累托最优区", w - pad.r - 6, pad.t + ch - 8);
+
+    pts.forEach(d => {
+      const x = xMap(d.tps), y = yMap(d.sla);
+      const r = d.p === "neurosched_rt" ? 11 : 8;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = POLICY_META[d.p].color;
+      ctx.fill();
+      if (d.p === "neurosched_rt") {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = (d.p === "neurosched_rt" ? "bold " : "") + "11px Microsoft YaHei, sans-serif";
+      ctx.textAlign = x > pad.l + cw * 0.65 ? "right" : "left";
+      const ox = x > pad.l + cw * 0.65 ? -14 : 14;
+      ctx.fillText(`${POLICY_META[d.p].label} (${fmt(d.sla,1)}%)`, x + ox, y - 4);
+    });
+  }
+
+  function renderScenarioTable(scData) {
+    const tbl = document.getElementById("scDetailTable");
+    const head = `<thead><tr>
+      <th>调度策略</th><th>RT P99</th><th>RT P99.9</th><th>Decode P99</th><th>Decode P99.9</th>
+      <th>Prefill P99</th><th>BE 最大等待</th><th>整体 SLA 违约</th><th>吞吐 (tasks/s)</th>
+      <th>迁移率</th><th>PIP 提权</th><th>带宽节流</th><th>开销 (ns/op)</th>
+    </tr></thead>`;
+    const rows = POLICIES.map(p => {
+      const d = scData[p] || {};
+      const g = d.global || {};
+      const ts = d.tiers || {};
+      return `<tr class="${p === 'neurosched_rt' ? 'row-highlight' : ''}">
+        <td><i class="swatch" style="background:${POLICY_META[p].color};margin-right:7px;vertical-align:middle"></i>${POLICY_META[p].label}</td>
+        <td>${fmt(gMean(ts.RT_CRITICAL, "resp_p99_ms"))} ms</td>
+        <td>${fmt(gMean(ts.RT_CRITICAL, "resp_p999_ms"))} ms</td>
+        <td>${fmt(gMean(ts.AI_DECODE, "resp_p99_ms"))} ms</td>
+        <td>${fmt(gMean(ts.AI_DECODE, "resp_p999_ms"))} ms</td>
+        <td>${fmt(gMean(ts.AI_PREFILL, "resp_p99_ms"))} ms</td>
+        <td>${fmt(gMax(ts.BEST_EFFORT, "wait_max_ms"))} ms</td>
+        <td>${fmt(gMean(g, "overall_sla_violation_pct"))}%</td>
+        <td>${fmt(gMean(g, "throughput_tasks_per_sec"), 1)}</td>
+        <td>${fmt(gMean(g, "migration_rate") * 100, 2)}%</td>
+        <td>${fmt(gMean(g, "pip_boost_cnt"), 0)}</td>
+        <td>${fmt(gMean(g, "bw_throttle_enter_cnt"), 0)}</td>
+        <td>${fmt(gMean(g, "sched_overhead_avg_ns"), 0)}</td>
+      </tr>`;
+    }).join("");
+    tbl.innerHTML = head + "<tbody>" + rows + "</tbody>";
+  }
+
+  // ==================== TAB 2: ABLATION ====================
+  document.querySelectorAll("#abScSelector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#abScSelector .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curAbScenario = btn.dataset.absc;
+      renderAblationTab();
+    });
+  });
+  document.querySelectorAll("#abMetricSelector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#abMetricSelector .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curAbMetric = btn.dataset.abm;
+      renderAblationTab();
+    });
+  });
+
+  function extractAbMetric(item, m) {
+    const agg = item.aggregated || {};
+    const g = agg.global || {};
+    const ts = agg.tiers || {};
+    if (m === "decode_p99")  return { v: gMean(ts.AI_DECODE, "resp_p99_ms"), unit: "ms" };
+    if (m === "decode_p999") return { v: gMean(ts.AI_DECODE, "resp_p999_ms"), unit: "ms" };
+    if (m === "rt_p99")      return { v: gMean(ts.RT_CRITICAL, "resp_p99_ms"), unit: "ms" };
+    if (m === "sla")         return { v: gMean(g, "overall_sla_violation_pct"), unit: "%" };
+    return { v: gMax(ts.BEST_EFFORT, "wait_max_ms"), unit: "ms" };
+  }
+
+  function renderAblationTab() {
+    const list = DATA.ablation[curAbScenario] || [];
+    if (!list.length) return;
+    const baseItem = list.find(x => x.id === "full") || list[0];
+    const baseVal = extractAbMetric(baseItem, curAbMetric).v;
+
+    const canvas = document.getElementById("abCanvas");
+    const { ctx, w, h } = setupCanvas(canvas, Math.max(310, list.length * 42 + 48));
+    const pad = { l: 210, r: 130, t: 20, b: 30 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+
+    const vals = list.map(item => ({ item, ...extractAbMetric(item, curAbMetric) }));
+    const maxV = Math.max(0.1, ...vals.map(x => x.v)) * 1.15;
+    const rowH = ch / vals.length;
+
+    vals.forEach((entry, idx) => {
+      const y = pad.t + idx * rowH + rowH * 0.16;
+      const bh = Math.max(18, rowH * 0.68);
+      const bw = Math.max(4, (entry.v / maxV) * cw);
+      const isFull = entry.item.id === "full";
+      const deltaPct = baseVal > 1e-6 ? ((entry.v - baseVal) / baseVal * 100) : 0;
+
+      // Label
+      const cfg = entry.item.config || {};
+      ctx.fillStyle = isFull ? "#00d4ff" : "#e2e8f0";
+      ctx.font = (isFull ? "bold " : "") + "12px Microsoft YaHei, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(cfg.label_zh || entry.item.id, pad.l - 12, y + bh / 2 + 4);
+
+      // Bar
+      ctx.fillStyle = isFull ? "#00d4ff" : (deltaPct > 15 ? "#f43f5e" : (deltaPct > 2 ? "#f59e0b" : "#38bdf8"));
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(pad.l, y, bw, bh, [0, 5, 5, 0]) : ctx.rect(pad.l, y, bw, bh);
+      ctx.fill();
+
+      // Value + delta
+      ctx.textAlign = "left";
+      ctx.font = "bold 11.5px Consolas, monospace";
+      ctx.fillStyle = "#f8fafc";
+      const dTxt = isFull ? " [基准 0x7F]" : ` (${deltaPct >= 0 ? "+" : ""}${fmt(deltaPct, 1)}%)`;
+      ctx.fillText(`${fmt(entry.v, 2)} ${entry.unit}${dTxt}`, pad.l + bw + 8, y + bh / 2 + 4);
+    });
+
+    // Baseline vertical guide
+    const baseX = pad.l + (baseVal / maxV) * cw;
+    ctx.strokeStyle = "#00d4ff";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(baseX, pad.t); ctx.lineTo(baseX, h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Table
+    const head = `<thead><tr>
+      <th>消融配置</th><th>Flags</th><th>关闭特性</th>
+      <th>RT P99</th><th>Decode P99</th><th>Decode P99.9</th>
+      <th>BE 最大等待</th><th>整体 SLA 违约</th><th>吞吐/s</th><th>迁移次数</th>
+    </tr></thead>`;
+    const rows = list.map(item => {
+      const cfg = item.config || {};
+      const agg = item.aggregated || {};
+      const g = agg.global || {};
+      const ts = agg.tiers || {};
+      const flagsHex = "0x" + Number(cfg.flags ?? 0x7f).toString(16).toUpperCase().padStart(2, "0");
+      return `<tr class="${item.id === 'full' ? 'row-highlight' : ''}">
+        <td>${cfg.label_zh || item.id}</td>
+        <td>${flagsHex}</td>
+        <td style="text-align:left;color:var(--text-2)">${cfg.disabled || "-"}</td>
+        <td>${fmt(gMean(ts.RT_CRITICAL, "resp_p99_ms"))} ms</td>
+        <td>${fmt(gMean(ts.AI_DECODE, "resp_p99_ms"))} ms</td>
+        <td>${fmt(gMean(ts.AI_DECODE, "resp_p999_ms"))} ms</td>
+        <td>${fmt(gMax(ts.BEST_EFFORT, "wait_max_ms"))} ms</td>
+        <td>${fmt(gMean(g, "overall_sla_violation_pct"))}%</td>
+        <td>${fmt(gMean(g, "throughput_tasks_per_sec"), 1)}</td>
+        <td>${fmt(gMean(g, "total_migrations"), 0)}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("abTable").innerHTML = head + "<tbody>" + rows + "</tbody>";
+  }
+
+  // ==================== TAB 3: GANTT & TOKEN BUCKET REPLAY ====================
+  document.querySelectorAll("#repScSelector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#repScSelector .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curRepScenario = btn.dataset.repsc;
+      replayProgress = 1.0;
+      document.getElementById("replaySlider").value = "1000";
+      renderReplayFrame();
+    });
+  });
+  document.querySelectorAll("#repPolSelector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#repPolSelector .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curRepView = btn.dataset.reppol;
+      document.getElementById("eevdfGanttCard").style.display = (curRepView === "neurosched_rt") ? "none" : "block";
+      document.getElementById("neuroGanttCard").style.display = (curRepView === "eevdf") ? "none" : "block";
+      renderReplayFrame();
+    });
+  });
+
+  const playBtn = document.getElementById("btnPlayPause");
+  const slider = document.getElementById("replaySlider");
+  playBtn.addEventListener("click", () => {
+    replayPlaying = !replayPlaying;
+    if (replayPlaying && replayProgress >= 0.995) replayProgress = 0.0;
+    playBtn.textContent = replayPlaying ? "⏸ 暂停回放" : "▶ 播放回放";
+    replayLastTs = performance.now();
+    if (replayPlaying) requestAnimationFrame(tickReplay);
+  });
+  document.getElementById("btnResetReplay").addEventListener("click", () => {
+    replayPlaying = false;
+    replayProgress = 0.0;
+    slider.value = "0";
+    playBtn.textContent = "▶ 播放回放";
+    renderReplayFrame();
+  });
+  slider.addEventListener("input", () => {
+    replayPlaying = false;
+    playBtn.textContent = "▶ 播放回放";
+    replayProgress = Number(slider.value) / 1000.0;
+    renderReplayFrame();
+  });
+
+  function tickReplay(now) {
+    if (!replayPlaying) return;
+    const dt = (now - replayLastTs) / 1000.0;
+    replayLastTs = now;
+    const speed = Number(document.getElementById("replaySpeed").value || 1);
+    replayProgress += dt * 0.14 * speed;
+    if (replayProgress >= 1.0) {
+      replayProgress = 1.0;
+      replayPlaying = false;
+      playBtn.textContent = "▶ 重新播放";
+    }
+    slider.value = String(Math.round(replayProgress * 1000));
+    renderReplayFrame();
+    if (replayPlaying) requestAnimationFrame(tickReplay);
+  }
+
+  function drawGantt(canvasId, trace, cursorFrac, statsElId, metaElId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const { ctx, w, h } = setupCanvas(canvas, 230);
+    if (!trace || !trace.events || !trace.events.length) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px Microsoft YaHei, sans-serif";
+      ctx.fillText("当前场景未导出现场轨迹 CSV。", 24, 50);
+      return;
+    }
+
+    const dur = Math.max(0.1, trace.duration_ms);
+    const curT = dur * cursorFrac;
+    const nrCpus = trace.nr_cpus || 8;
+    const pad = { l: 62, r: 18, t: 14, b: 26 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+    const laneH = ch / nrCpus;
+
+    document.getElementById(metaElId).textContent =
+      `源文件: ${trace.source_file} | 原始窗口 [${trace.window_abs_start_ms} ms, ${trace.window_abs_end_ms} ms] | 切片事件: ${trace.events.length} / ${trace.total_events_in_file}`;
+
+    // Lanes background & labels
+    for (let c = 0; c < nrCpus; c++) {
+      const y = pad.t + c * laneH;
+      ctx.fillStyle = (c % 2 === 0) ? "#081426" : "#0a1930";
+      ctx.fillRect(pad.l, y, cw, laneH - 1);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`CPU ${c}`, pad.l - 8, y + laneH / 2 + 4);
+    }
+
+    // Time ticks
+    ctx.strokeStyle = "#172d4c";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10px Consolas, monospace";
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 6; i++) {
+      const tVal = (dur / 6) * i;
+      const x = pad.l + (i / 6) * cw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ch); ctx.stroke();
+      ctx.fillText(tVal.toFixed(1) + "ms", x, h - 8);
+    }
+
+    // Events up to cursor
+    let activeNow = { rt: 0, dec: 0, pf: 0, be: 0, pip: 0 };
+    trace.events.forEach(ev => {
+      if (ev.s > curT) return;
+      const x1 = pad.l + (ev.s / dur) * cw;
+      const clampedEnd = Math.min(ev.e, curT);
+      const x2 = pad.l + (clampedEnd / dur) * cw;
+      const bw = Math.max(1.8, x2 - x1);
+      const y = pad.t + ev.c * laneH + 2;
+      const bh = Math.max(6, laneH - 5);
+
+      const isPip = String(ev.ev).includes("PIP");
+      ctx.fillStyle = isPip ? "#a855f7" : (TIER_COLORS[ev.t] || "#64748b");
+      ctx.fillRect(x1, y, bw, bh);
+
+      if (ev.s <= curT && ev.e >= curT) {
+        if (ev.t === 0) activeNow.rt++;
+        else if (ev.t === 1) activeNow.dec++;
+        else if (ev.t === 2) activeNow.pf++;
+        else activeNow.be++;
+        if (isPip) activeNow.pip++;
+      }
+    });
+
+    // Cursor line
+    const cx = pad.l + cursorFrac * cw;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ch); ctx.stroke();
+    ctx.lineWidth = 1;
+
+    document.getElementById(statsElId).textContent =
+      `t=${curT.toFixed(2)}ms | 活跃: RT=${activeNow.rt} Dec=${activeNow.dec} PF=${activeNow.pf} BE=${activeNow.be}`;
+  }
+
+  function drawBwBucket(trace, cursorFrac) {
+    const canvas = document.getElementById("bwBucketCanvas");
+    const { ctx, w, h } = setupCanvas(canvas, 150);
+    if (!trace || !trace.bw_series_llc0 || !trace.bw_series_llc0.length) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px Microsoft YaHei, sans-serif";
+      ctx.fillText("无带宽令牌桶采样数据", 24, 40);
+      return;
+    }
+
+    const rfc = DATA.rfc_constants || {};
+    const cap = rfc.bw_capacity || 65536;
+    const lowWm = rfc.bw_throttle_low_wm || 8192;
+    const highWm = rfc.bw_unthrottle_high_wm || 24576;
+    const dur = Math.max(0.1, trace.duration_ms);
+    const curT = dur * cursorFrac;
+
+    const pad = { l: 62, r: 18, t: 18, b: 24 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+    const xMap = t => pad.l + (t / dur) * cw;
+    const yMap = tok => pad.t + ch * (1 - Math.max(0, Math.min(1, tok / cap)));
+
+    // Watermark lines
+    const yHigh = yMap(highWm), yLow = yMap(lowWm);
+    ctx.strokeStyle = "#10b981"; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yHigh); ctx.lineTo(w - pad.r, yHigh); ctx.stroke();
+    ctx.strokeStyle = "#f43f5e";
+    ctx.beginPath(); ctx.moveTo(pad.l, yLow); ctx.lineTo(w - pad.r, yLow); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#34d399"; ctx.font = "10px Consolas, monospace"; ctx.textAlign = "right";
+    ctx.fillText(`解流上水位 ${highWm}`, w - pad.r - 4, yHigh - 4);
+    ctx.fillStyle = "#fda4af";
+    ctx.fillText(`节流下水位 ${lowWm}`, w - pad.r - 4, yLow - 4);
+
+    // Y labels
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("64K", pad.l - 6, pad.t + 8);
+    ctx.fillText("32K", pad.l - 6, pad.t + ch / 2 + 4);
+    ctx.fillText("0", pad.l - 6, pad.t + ch);
+
+    const pts = trace.bw_series_llc0.filter(p => p[0] <= curT);
+    if (pts.length >= 2) {
+      // Throttled shaded regions
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts[i][2] === 1) {
+          ctx.fillStyle = "rgba(244, 63, 94, 0.16)";
+          ctx.fillRect(xMap(pts[i][0]), pad.t, Math.max(1, xMap(pts[i + 1][0]) - xMap(pts[i][0])), ch);
+        }
+      }
+      // Curve fill
+      ctx.beginPath();
+      ctx.moveTo(xMap(pts[0][0]), pad.t + ch);
+      pts.forEach(p => ctx.lineTo(xMap(p[0]), yMap(p[1])));
+      ctx.lineTo(xMap(pts[pts.length - 1][0]), pad.t + ch);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+      grad.addColorStop(0, "rgba(0, 212, 255, 0.35)");
+      grad.addColorStop(1, "rgba(0, 212, 255, 0.02)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Stroke
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(xMap(p[0]), yMap(p[1])) : ctx.lineTo(xMap(p[0]), yMap(p[1])));
+      ctx.strokeStyle = "#00d4ff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineWidth = 1;
+
+      const last = pts[pts.length - 1];
+      const llcTag = (trace.bw_series_llc_id !== undefined) ? trace.bw_series_llc_id : 0;
+      ctx.fillStyle = last[2] === 1 ? "#fda4af" : "#7dd3fc";
+      ctx.textAlign = "left";
+      ctx.font = "bold 11px Consolas, monospace";
+      ctx.fillText(`LLC-${llcTag} 令牌水位: ${last[1]} / ${cap} | 状态: ${last[2] === 1 ? "THROTTLED(节流)" : "NORMAL(满速)"} | 并发Prefill=${last[3]}`, pad.l + 8, pad.t + 12);
+    }
+  }
+
+  function renderReplayFrame() {
+    const trSet = (DATA.traces || {})[curRepScenario] || {};
+    const neuroTr = trSet.neurosched_rt;
+    const eevdfTr = trSet.eevdf;
+    const dur = (neuroTr || eevdfTr || { duration_ms: 24 }).duration_ms;
+    document.getElementById("replayReadout").textContent = `回放时间 t = ${(dur * replayProgress).toFixed(2)} / ${dur.toFixed(1)} ms`;
+    if (curRepView !== "neurosched_rt") drawGantt("eevdfGanttCanvas", eevdfTr, replayProgress, "eevdfLiveStats", "eevdfTraceMeta");
+    if (curRepView !== "eevdf") {
+      drawGantt("neuroGanttCanvas", neuroTr, replayProgress, "neuroLiveStats", "neuroTraceMeta");
+      drawBwBucket(neuroTr, replayProgress);
+    }
+  }
+
+  // ==================== TAB 4: GUARDRAILS ====================
+  function renderGuardrailsTab() {
+    const gr = DATA.guardrails || {};
+    const st = gr.adversarial_starvation || {};
+    const pp = gr.adversarial_pingpong || {};
+    const s10 = gr.stress_10k || {};
+
+    const nrStBe = gMax(((st.neurosched_rt || {}).tiers || {}).BEST_EFFORT, "wait_max_ms");
+    const spStBe = gMax(((st.static_prio || {}).tiers || {}).BEST_EFFORT, "wait_max_ms");
+    const nrPpRate = gMean((pp.neurosched_rt || {}).global, "migration_rate") * 100;
+    const spPpRate = gMean((pp.static_prio || {}).global, "migration_rate") * 100;
+    const nrPpBlk = gMean((pp.neurosched_rt || {}).global, "mig_blocked_cooldown_cnt");
+    const s10Nr = (s10.neurosched_rt || {}).global || {};
+
+    document.getElementById("guardKpiGrid").innerHTML = `
+      <div class="kpi-card" style="--accent:#10b981">
+        <div class="kpi-title">红队防饥饿：BE 最坏等待上界</div>
+        <div class="kpi-val">${fmt(nrStBe, 2)} <span style="font-size:14px;color:var(--text-2)">ms</span></div>
+        <div class="kpi-sub">Static Prio 恶化至 ${fmt(spStBe, 1)} ms (100% 饿死) · NeuroSched-RT 零饿死</div>
+      </div>
+      <div class="kpi-card" style="--accent:#00d4ff">
+        <div class="kpi-title">红队防乒乓：跨核迁移率</div>
+        <div class="kpi-val">${fmt(nrPpRate, 2)}<span style="font-size:14px;color:var(--text-2)">%</span></div>
+        <div class="kpi-sub">vs Static-Prio ${fmt(spPpRate, 2)}% <span class="kpi-delta delta-good">冷却拦截 ${fmt(nrPpBlk, 0)} 次</span></div>
+      </div>
+      <div class="kpi-card" style="--accent:#a855f7">
+        <div class="kpi-title">万级并发 stress_10k 完成任务</div>
+        <div class="kpi-val">${fmt(gMean(s10Nr, "completed_tasks"), 0)}</div>
+        <div class="kpi-sub">死锁数: <b>${fmt(gMax(s10Nr, "deadlocks"), 0)}</b> | 未完成饿死: <b>${fmt(gMax(s10Nr, "starved_unfinished"), 0)}</b></div>
+      </div>
+      <div class="kpi-card" style="--accent:#f59e0b">
+        <div class="kpi-title">万级并发稳态吞吐 &amp; 开销</div>
+        <div class="kpi-val">${fmt(gMean(s10Nr, "throughput_tasks_per_sec"), 0)} <span style="font-size:13px;color:var(--text-2)">tasks/s</span></div>
+        <div class="kpi-sub">调度均值开销 ${fmt(gMean(s10Nr, "sched_overhead_avg_ns"), 0)} ns/op</div>
+      </div>
+    `;
+
+    drawSimpleHBar("guardStarveCanvas", POLICIES.map(p => ({
+      label: POLICY_META[p].label, color: POLICY_META[p].color,
+      val: gMax(((st[p] || {}).tiers || {}).BEST_EFFORT, "wait_max_ms"), unit: "ms"
+    })));
+    drawSimpleHBar("guardPingpongCanvas", POLICIES.map(p => ({
+      label: POLICY_META[p].label, color: POLICY_META[p].color,
+      val: gMean((pp[p] || {}).global, "migration_rate") * 100, unit: "%"
+    })));
+
+    const scNames = ["adversarial_starvation", "adversarial_pingpong", "stress_10k"];
+    const head = `<thead><tr>
+      <th>对抗/压力场景</th><th>调度策略</th><th>完成任务</th><th>BE 最大等待</th>
+      <th>总迁移次数</th><th>防乒乓拦截</th><th>饥饿救济</th><th>死锁</th><th>未完成饿死</th><th>整体 SLA 违约</th>
+    </tr></thead>`;
+    let rows = "";
+    scNames.forEach(sc => {
+      const m = gr[sc] || {};
+      POLICIES.forEach(p => {
+        if (!m[p]) return;
+        const g = m[p].global || {};
+        const be = (m[p].tiers || {}).BEST_EFFORT || {};
+        rows += `<tr class="${p === 'neurosched_rt' ? 'row-highlight' : ''}">
+          <td>${sc}</td>
+          <td>${POLICY_META[p].label}</td>
+          <td>${fmt(gMean(g, "completed_tasks"), 0)}</td>
+          <td>${fmt(gMax(be, "wait_max_ms"), 2)} ms</td>
+          <td>${fmt(gMean(g, "total_migrations"), 0)}</td>
+          <td>${fmt(gMean(g, "mig_blocked_cooldown_cnt"), 0)}</td>
+          <td>${fmt(gMean(g, "starvation_rescue_cnt"), 0)}</td>
+          <td>${fmt(gMax(g, "deadlocks"), 0)}</td>
+          <td>${fmt(gMax(g, "starved_unfinished"), 0)}</td>
+          <td>${fmt(gMean(g, "overall_sla_violation_pct"), 2)}%</td>
+        </tr>`;
+      });
+    });
+    document.getElementById("guardTable").innerHTML = head + "<tbody>" + rows + "</tbody>";
+  }
+
+  function drawSimpleHBar(canvasId, items) {
+    const canvas = document.getElementById(canvasId);
+    const { ctx, w, h } = setupCanvas(canvas, 260);
+    const pad = { l: 155, r: 90, t: 24, b: 24 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+    const maxV = Math.max(1, ...items.map(i => i.val)) * 1.15;
+    const rowH = ch / items.length;
+    items.forEach((it, idx) => {
+      const y = pad.t + idx * rowH + rowH * 0.2;
+      const bh = Math.max(22, rowH * 0.6);
+      const bw = Math.max(4, (it.val / maxV) * cw);
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "12px Microsoft YaHei, sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(it.label, pad.l - 10, y + bh / 2 + 4);
+      ctx.fillStyle = it.color;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(pad.l, y, bw, bh, [0, 5, 5, 0]) : ctx.rect(pad.l, y, bw, bh);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px Consolas, monospace"; ctx.textAlign = "left";
+      ctx.fillText(`${fmt(it.val, it.unit === "次" ? 0 : 2)} ${it.unit}`, pad.l + bw + 8, y + bh / 2 + 4);
+    });
+  }
+
+  // Initial render + responsive redraw
+  renderScenarioTab();
+  window.addEventListener("resize", () => {
+    const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
+    if (activeTab === "scenarios") renderScenarioTab();
+    else if (activeTab === "ablation") renderAblationTab();
+    else if (activeTab === "replay") renderReplayFrame();
+    else if (activeTab === "guardrails") renderGuardrailsTab();
+  });
+})();
+</script>
+</body>
+</html>

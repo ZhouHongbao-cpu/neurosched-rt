@@ -1,0 +1,59 @@
+# NeuroSched-RT Dual-Licensing Notice
+
+Copyright (c) 2026 Zhou Hongbao (周宏宝, Beijing University of Posts and Telecommunications, GitHub: ZhouHongbao-cpu) and NeuroSched-RT Contributors.
+
+NeuroSched-RT adopts a clean **dual-license architecture** to guarantee full legal compatibility with the Linux kernel eBPF `sched_ext` subsystem while keeping the user-space control plane, simulation engine, benchmarking suite, dashboard, and documentation permissive for industrial and academic adoption.
+
+---
+
+## 1. Kernel-Space eBPF Components — GPL-2.0-only
+
+**SPDX-License-Identifier: `GPL-2.0-only`**
+
+Scope:
+- `kernel_scx/scx_neurosched.bpf.c`
+- `kernel_scx/include/scx_compat.bpf.h`
+- Any other `*.bpf.c` or kernel-side eBPF source file registering `struct sched_ext_ops` and calling Linux kernel GPL-only kfuncs (`scx_bpf_*`).
+
+Rationale:
+- Linux kernel `sched_ext` BPF programs declare `char _license[] SEC("license") = "GPL";` and link against GPL-exported kernel kfuncs (`BTF_ID_FLAGS`).
+- These components are distributed under the terms of the **GNU General Public License, version 2 only (GPL-2.0-only)** as published by the Free Software Foundation.
+- Official license text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+---
+
+## 2. Shared ABI Headers — Dual Licensed (GPL-2.0-only OR Apache-2.0)
+
+**SPDX-License-Identifier: `GPL-2.0-only OR Apache-2.0`**
+
+Scope:
+- `kernel_scx/include/neuro_abi.h`
+
+Rationale:
+- Shared C/C++/Rust ABI structure definitions and constant tables are included by both kernel-space eBPF code (GPL-2.0-only) and user-space / simulation components (Apache-2.0). Users may elect either license for this header.
+
+---
+
+## 3. User-Space Control Plane, Simulation Core, Benchmarks, Dashboard & Documentation — Apache-2.0
+
+**SPDX-License-Identifier: `Apache-2.0`**
+
+Scope:
+- `kernel_scx/scx_neurosched_user.c`, `kernel_scx/tests/`
+- `sim_core/` (C++20 cycle-accurate multi-core simulation engine, Rust 1:1 equivalent core crate, Python runner)
+- `benchmarks/` (automated benchmark harness, plotting scripts, reports)
+- `dashboard/` (interactive web dashboard, data bundler, terminal demo CLI)
+- `docs/` (RFC specification, technical whitepaper, deployment guide, defense materials, SVG diagrams)
+
+License Terms Summary:
+- Licensed under the **Apache License, Version 2.0** ("the License"); you may not use these files except in compliance with the License.
+- Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- Official license text: https://www.apache.org/licenses/LICENSE-2.0
+
+---
+
+## 4. Compliance Checklist for Contributors
+
+1. Every new source file MUST carry an explicit top-line `SPDX-License-Identifier` header matching the scope rules above.
+2. Do NOT introduce non-GPL-compatible third-party code into `kernel_scx/*.bpf.c`.
+3. Do NOT embed proprietary vendor kernel headers or closed-source RTOS source code; all microkernel scheduling mechanisms (APS sliding-window budget, Critical/Bankruptcy soft circuit-breaker, Bounded-Chain PIP) in NeuroSched-RT are clean-room original implementations derived solely from publicly published real-time systems theory and RFC-001.
